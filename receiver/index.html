@@ -163,7 +163,9 @@
 
   const processMessage = (senderId, data) => {
     if (data.type === READ) {
-      window.messageBus.send(senderId, presented())
+      // the app shows this in debug mode, because what a Chromecast makes of an odd monitor can't be seen otherwise
+      const { innerWidth, innerHeight, devicePixelRatio } = window
+      window.messageBus.send(senderId, { ...presented(), screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}` })
     } else if (data.type === LEAVE) {
       leftAt = Date.now()
     } else if ([SONG, INFO, CLEAR].includes(data.type)) {

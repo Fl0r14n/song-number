@@ -22,7 +22,7 @@ const open = () => {
         scrollHeight: 0
       })
   }
-  const window: any = { close: () => (closed ??= now) }
+  const window: any = { innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1.5, close: () => (closed ??= now) }
   const receiver = {
     logger: { setLevelValue: () => {} },
     CastReceiverManager: { getInstance: () => manager },
@@ -103,7 +103,13 @@ test('a phone that comes back within the hour finds its song', () => {
   tv.wait(HOUR)
   expect(tv.closedAt()).toBeUndefined()
   tv.send({ type: 0 })
-  expect(tv.answers.at(-1)).toEqual({ type: 1, number: '45', notes: '', book: { title: 'Glorie', description: undefined, thumb: true } })
+  expect(tv.answers.at(-1)).toEqual({
+    type: 1,
+    number: '45',
+    notes: '',
+    book: { title: 'Glorie', description: undefined, thumb: true },
+    screen: '1280x720 @1.5'
+  })
 })
 
 test('a song without a book keeps the title and the cover', () => {
