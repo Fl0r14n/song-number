@@ -8,7 +8,7 @@
         </ion-title>
         <ion-buttons slot="primary">
           <ion-button :aria-label="t('pages.collectionModal.title')" @click="reorderCollections()">
-            <ion-icon slot="icon-only" :icon="reorderFourOutline" />
+            <ion-icon slot="icon-only" :icon="ellipsisVertical" />
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -40,25 +40,33 @@
           </ion-button>
         </ion-item-divider>
         <ion-reorder-group :disabled="reordered !== collection" @ionItemReorder="reorderBook(collection, $event)">
-          <ion-item v-for="b in collection.books" :key="objectKey(b)" :color="isSameBook(b, book) ? 'primary' : ''">
-            <ion-thumbnail slot="start">
-              <img :src="b.thumb" alt="" />
-            </ion-thumbnail>
-            <ion-label>
-              <h2>{{ b.title }}</h2>
-              <p>{{ b.description }}</p>
-            </ion-label>
-            <ion-button
-              v-if="reordered !== collection"
-              slot="end"
-              fill="clear"
-              :color="isSameBook(b, book) ? 'light' : 'medium'"
-              :aria-label="t('pages.books.options', { value: b.title })"
-              @click="openBookMenu(b, collection)">
-              <ion-icon slot="icon-only" :icon="ellipsisVertical" />
-            </ion-button>
-            <ion-reorder slot="end" />
-          </ion-item>
+          <swipe-item
+            v-for="b in collection.books"
+            :key="objectKey(b)"
+            editable
+            :disabled="reordered === collection"
+            @edit="editBook(b, collection)"
+            @remove="removeBook(b, collection)">
+            <ion-item :color="isSameBook(b, book) ? 'primary' : ''">
+              <ion-thumbnail slot="start">
+                <img :src="b.thumb" alt="" />
+              </ion-thumbnail>
+              <ion-label>
+                <h2>{{ b.title }}</h2>
+                <p>{{ b.description }}</p>
+              </ion-label>
+              <ion-button
+                v-if="reordered !== collection"
+                slot="end"
+                fill="clear"
+                :color="isSameBook(b, book) ? 'light' : 'medium'"
+                :aria-label="t('pages.books.options', { value: b.title })"
+                @click="openBookMenu(b, collection)">
+                <ion-icon slot="icon-only" :icon="ellipsisVertical" />
+              </ion-button>
+              <ion-reorder slot="end" />
+            </ion-item>
+          </swipe-item>
         </ion-reorder-group>
       </ion-item-group>
       <ion-fab vertical="bottom" horizontal="end" slot="fixed">
@@ -100,6 +108,7 @@
   import BookModal from '@/books/components/BookModal.vue'
   import CollectionModal from '@/books/components/CollectionModal.vue'
   import ImportModal from '@/books/components/ImportModal.vue'
+  import SwipeItem from '@/layout/components/SwipeItem.vue'
   import { openMenu } from '@/layout/menu'
   import { type Book, type BookCollection, isSameBook, objectKey, useSongBooksStore, useSongNumberStore } from '@/store'
 

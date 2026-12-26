@@ -13,18 +13,25 @@
   </ion-header>
   <ion-content class="ion-padding">
     <ion-reorder-group :disabled="false" @ionItemReorder="reorderCollection($event)">
-      <ion-item v-for="collection in collections" :key="objectKey(collection)">
-        <ion-reorder slot="start" />
-        <ion-label>{{ collection.name }}</ion-label>
-        <ion-button
-          slot="end"
-          fill="clear"
-          color="medium"
-          :aria-label="t('pages.books.options', { value: collection.name })"
-          @click="openCollectionMenu(collection)">
-          <ion-icon slot="icon-only" :icon="ellipsisVertical" />
-        </ion-button>
-      </ion-item>
+      <swipe-item
+        v-for="collection in collections"
+        :key="objectKey(collection)"
+        editable
+        @edit="renameCollection(collection)"
+        @remove="removeCollection(collection)">
+        <ion-item>
+          <ion-reorder slot="start" />
+          <ion-label>{{ collection.name }}</ion-label>
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            :aria-label="t('pages.books.options', { value: collection.name })"
+            @click="openCollectionMenu(collection)">
+            <ion-icon slot="icon-only" :icon="ellipsisVertical" />
+          </ion-button>
+        </ion-item>
+      </swipe-item>
     </ion-reorder-group>
     <ion-fab vertical="bottom" horizontal="end" slot="fixed">
       <ion-fab-button @click="addCollection()">
@@ -55,6 +62,7 @@
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
   import { useCollectionDialogs } from '@/books/collection-dialogs'
+  import SwipeItem from '@/layout/components/SwipeItem.vue'
   import { openMenu } from '@/layout/menu'
   import { type BookCollection, objectKey, useSongBooksStore } from '@/store'
 

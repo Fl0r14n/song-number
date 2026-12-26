@@ -6,25 +6,27 @@
         <ion-icon slot="icon-only" :icon="close" />
       </ion-button>
     </header>
-    <ion-item v-for="song in songs" :key="objectKey(song)" button :detail="false" :class="{ current: isCurrent(song) }" @click="pick(song)">
-      <ion-thumbnail slot="start">
-        <img v-if="findBook(song)?.thumb" :src="findBook(song)?.thumb" alt="" />
-      </ion-thumbnail>
-      <ion-text slot="start" class="number">{{ song.number }}</ion-text>
-      <ion-label>
-        <h3>{{ song.title }}</h3>
-        <p v-if="song.notes">{{ song.notes }}</p>
-      </ion-label>
-      <ion-icon v-if="isOnTv(song)" slot="end" color="primary" :icon="tv" :aria-label="t('pages.main.onTv')" />
-      <ion-button
-        slot="end"
-        fill="clear"
-        color="medium"
-        :aria-label="t('pages.main.removeSong', { value: song.number })"
-        @click.stop="remove(song)">
-        <ion-icon slot="icon-only" :icon="close" />
-      </ion-button>
-    </ion-item>
+    <swipe-item v-for="song in songs" :key="objectKey(song)" @remove="remove(song)">
+      <ion-item button :detail="false" :class="{ current: isCurrent(song) }" @click="pick(song)">
+        <ion-thumbnail slot="start">
+          <img v-if="findBook(song)?.thumb" :src="findBook(song)?.thumb" alt="" />
+        </ion-thumbnail>
+        <ion-text slot="start" class="number">{{ song.number }}</ion-text>
+        <ion-label>
+          <h3>{{ song.title }}</h3>
+          <p v-if="song.notes">{{ song.notes }}</p>
+        </ion-label>
+        <ion-icon v-if="isOnTv(song)" slot="end" color="primary" :icon="tv" :aria-label="t('pages.main.onTv')" />
+        <ion-button
+          slot="end"
+          fill="clear"
+          color="medium"
+          :aria-label="t('pages.main.removeSong', { value: song.number })"
+          @click.stop="remove(song)">
+          <ion-icon slot="icon-only" :icon="close" />
+        </ion-button>
+      </ion-item>
+    </swipe-item>
     <ion-button class="add" expand="block" fill="outline" :disabled="!canAdd" @click="add()">
       <ion-icon slot="start" :icon="addOutline" />
       {{ t('pages.main.addSong') }}
@@ -36,6 +38,7 @@
   import { addOutline, close, tv } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
+  import SwipeItem from '@/layout/components/SwipeItem.vue'
   import { objectKey, useSongListStore } from '@/store'
 
   const { t } = useI18n()
