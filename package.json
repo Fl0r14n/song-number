@@ -5,7 +5,7 @@
   "type": "module",
   "author": "Fl0r14n <florian.chis@gmail.com>",
   "homepage": "https://github.com/Fl0r14n/song-number.git",
-  "description": "A small mobile app that will allow user to set a song number from a list of song books and cast it.",
+  "description": "Pick a song number from a song book and show it on a Chromecast",
   "license": "GNUv2",
   "repository": {
     "type": "git",

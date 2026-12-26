@@ -1,77 +1,79 @@
-# song-number
+# SongNumber
 
-SongNumber is a small mobile app that will allow user to set a song number from a list of song books and cast it
+Pick a song number from a song book on your phone and show it on a TV or monitor with Chromecast, large enough to read from the
+back row.
 
-### Build
+- **Songs:** the number, with the book's cover and your notes. Line up today's songs beforehand and show them with one tap
+- **Announcements:** any text instead of a song
+- **Books:** your own, with a photo as the cover, or ready-made collections to import
+- **Several phones at once:** each one sees what is on the TV and can change it
+- **The song stays on the TV** when the phone is locked or loses its Wi-Fi
 
-- Install dependencies, with [Bun](https://bun.com) 1.5 or newer
-  `bun i`
-- Build app
-  `bun run build`
+In English and Romanian, following the language of the phone. For Android 8 or newer, and in Chrome or Edge on a computer.
 
-### Run
+Want to share a book collection? See [downloads](downloads/README.md).
 
-- Optional generate [certs](.cert/README.md) for https for local dev
+## Development
 
-- Run app in browser
-  `bun run dev`
+Needs [Bun](https://bun.com) 1.5 or newer.
 
-### Desktop
-
-- Build one executable for this machine, with the app inside. It opens in the default browser; casting needs Chrome or Edge
-  `bun run desktop`
-
-### Android
-
-- Add deployment platform
-  `bunx cap add android`
-- Build and copy files to platform
-  `bun run bundle && bunx cap copy`
-- Generate assets (icon and splash)
-  `bun run assets`
-- Shortcut (build + sync)
-  `bun run sync`
-
-- (Optional) Add permissions to `AndroidManifest.xml`
-
-```xml
-<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
-<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+```bash
+bun i              # install
+bun run dev        # http://localhost:3000, edited components are swapped without reloading the page
+bun run test       # build, then all tests, one of them in Chrome
+bun run check      # types
+bun run lint
+bun run format
 ```
 
-### IOS
+Casting works on `localhost`. To open the dev server from another device it needs HTTPS, so create a [certificate](.cert/README.md).
 
-- Add deployment platform
-  `bunx cap add ios`
-- Build and copy files to platform
-  `bun run bundle && bunx cap copy`
-- Generate assets (icon and splash)
-  `bun run assets`
+[AGENTS.md](AGENTS.md) explains how the app is built and why, [plan.md](plan.md) what comes next.
 
-### Deploy
+## Android
 
-- Open platform ide for native build. You might need to change path in `capacitor.config.ts`
-  `bunx cap open android`
-  optional with intellij
-  `CAPACITOR_ANDROID_STUDIO_PATH=/usr/bin/intellij-idea-ultimate-edition bunx cap open android`
-- For iOS open xcode
-  `bunx cap open ios`
+Needs Node 24 or newer and the Android SDK. The `android/` folder is generated and not in git.
 
-#### Android
+```bash
+bun run build      # cap needs the built app to start from
+bun run android    # once: create the android folder
+bun run assets     # once: icon and splash screen
+bun run sync       # after every change: build and copy the app into it
+bunx cap open android
+```
 
-- From android studio build the project and run it on mobile device
-- The android version comes from `package.json`, `bun run sync` sets it
+`cap open` starts Android Studio. For IntelliJ, put its path in front:
+`CAPACITOR_ANDROID_STUDIO_PATH=/usr/bin/intellij-idea-ultimate-edition`
 
-### Setup Receiver App
+The version comes from `package.json`: 6.0.0 becomes version code 600. A debug build installs next to the one from the Play Store.
 
-- Get a Chromecast device and get it set up for
-  development: https://developers.google.com/cast/docs/developers#Get_started
-- Register an application on the Developers Console (http://cast.google.com/publish). Select the Custom Receiver option
-  and specify the URL to where you are hosting the receiver index.html file
-- Insert your App ID in the `APPLICATION_ID` in `src/store/crome-cast.store.ts`
-- `.github/workflows/receiver.yml` publishes `receiver/` to GitHub Pages; your own server with HTTPS works too
+To release, set the version, run `bun run sync`, and choose _Build → Generate Signed App Bundle_ in the IDE.
 
-### License
+## Desktop
+
+```bash
+bun run desktop    # dist-desktop/song-number
+```
+
+One executable for this machine, with the app inside. It opens in the default browser, and casting needs Chrome or Edge.
+
+## iPhone
+
+Not supported yet: `plugins/cast` has no iOS half.
+
+## The page on the TV
+
+`receiver/index.html` is what the Chromecast shows. A push to `master` that changes it publishes it to
+https://fl0r14n.github.io/song-number/ with GitHub Pages. A Chromecast or TV may keep the old page until it is restarted.
+
+To run your own:
+
+1. Host the page over HTTPS. In a fork, GitHub Pages does it once it is turned on with _GitHub Actions_ as the source
+2. Register a _Custom Receiver_ with its URL in the [Google Cast console](https://cast.google.com/publish)
+3. Put the application ID and the name you gave it into `APPLICATION_ID` and `RECEIVER_NAME` in `src/store/crome-cast.store.ts`, and
+   the same name into `STATUS` in the page
+4. Until the receiver is published, add your Chromecast as a test device in the console, and restart it
+
+## License
 
 [GPLv2](LICENSE)

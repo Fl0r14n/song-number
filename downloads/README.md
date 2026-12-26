@@ -1,6 +1,6 @@
 # song-number
 
-SongNumber is a small mobile app that will allow user to set a song number from a list of song books and cast it
+Ready-made book collections for the [SongNumber](../README.md) app
 
 ## How to submit a book collection
 
