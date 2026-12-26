@@ -4,7 +4,8 @@ export const en = {
       connect: 'Connect to TV',
       connecting: 'Connecting to TV…',
       connected: 'Connected to TV',
-      stopPresenting: 'Stop',
+      show: 'Show',
+      stop: 'Stop',
       onTv: 'On TV: {value}',
       empty: 'Nothing on the TV'
     },
@@ -12,13 +13,11 @@ export const en = {
       title: 'Display Song Number',
       book: 'Book',
       notes: 'Notes',
-      show: 'Show {value}',
       digit: 'Digit {value}'
     },
     info: {
       title: 'Broadcast information',
-      textArea: 'General Information',
-      show: 'Show message'
+      textArea: 'General Information'
     },
     books: {
       empty: 'No books yet',

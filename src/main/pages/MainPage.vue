@@ -35,7 +35,7 @@
         </div>
       </div>
     </ion-content>
-    <present-bar :label="t('pages.main.show', { value: number }).trim()" :shown="isNumberShown" @present="presentNumber()" />
+    <present-bar :shown="isNumberShown" @present="presentNumber()" />
   </ion-page>
 </template>
 <script setup lang="ts">
@@ -67,7 +67,7 @@
   const router = useIonRouter()
   const songNumberStore = useSongNumberStore()
   const { cast, presentNumber } = songNumberStore
-  const { book, notes, castButton, digits, number, isNumberShown } = storeToRefs(songNumberStore)
+  const { book, notes, castButton, digits, isNumberShown } = storeToRefs(songNumberStore)
   const { collections } = storeToRefs(useSongBooksStore())
 
   const openSelectBookModal = async () => {

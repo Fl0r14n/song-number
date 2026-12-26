@@ -28,6 +28,8 @@ public class CastOptionsProvider implements OptionsProvider {
         return new CastOptions.Builder()
             .setReceiverApplicationId(preferences(context).getString(APP_ID, ""))
             .setStopReceiverApplicationWhenEndingSession(true)
+            // CastPlugin does that
+            .setResumeSavedSession(false)
             .build();
     }
 

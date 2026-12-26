@@ -4,7 +4,8 @@ export const ro = {
       connect: 'Conectează la TV',
       connecting: 'Se conectează la TV…',
       connected: 'Conectat la TV',
-      stopPresenting: 'Oprește',
+      show: 'Arată',
+      stop: 'Oprește',
       onTv: 'Pe TV: {value}',
       empty: 'Nimic pe TV'
     },
@@ -12,13 +13,11 @@ export const ro = {
       title: 'Prezintă numărul cântării',
       book: 'Carte',
       notes: 'Notițe',
-      show: 'Arată {value}',
       digit: 'Cifra {value}'
     },
     info: {
       title: 'Prezintă informații generale',
-      textArea: 'Informații generale',
-      show: 'Arată mesajul'
+      textArea: 'Informații generale'
     },
     books: {
       empty: 'Nu ai încă nicio carte',

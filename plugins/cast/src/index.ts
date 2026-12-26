@@ -12,7 +12,7 @@ export const PERMISSION_DENIED = 'PERMISSION_DENIED'
 
 export interface CastPlugin {
   /** add the listeners first: a session that is still running is picked up right away */
-  initialize(options: { appId: string; namespace: string }): Promise<void>
+  initialize(options: { appId: string; namespace: string; receiverName: string }): Promise<void>
   /** shows the device picker. The outcome arrives as a state */
   requestSession(): Promise<void>
   /** disconnects and closes the receiver on the TV */

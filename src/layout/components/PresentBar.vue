@@ -1,47 +1,59 @@
 <template>
   <ion-footer>
     <div class="bar">
-      <div v-if="connected" class="tv">
-        <button type="button" aria-live="polite" @click="readPresented()">
-          <ion-icon :icon="tvOutline" aria-hidden="true" />
+      <button
+        type="button"
+        class="tv"
+        aria-live="polite"
+        :disabled="connecting || castButton.disabled"
+        @click="connected ? readPresented() : cast()">
+        <ion-icon :icon="tvOutline" aria-hidden="true" />
+        <span class="text">
           <span>{{ tvText }}</span>
-        </button>
-        <ion-button v-if="presenting && !shown" fill="clear" color="danger" size="small" @click="clear()">
-          {{ t('pages.cast.stopPresenting') }}
-        </ion-button>
-      </div>
-      <ion-button v-if="!connected" class="main" expand="block" :disabled="castButton.disabled || connecting" @click="cast()">
-        {{ t(connecting ? 'pages.cast.connecting' : 'pages.cast.connect') }}
-      </ion-button>
-      <ion-button v-else-if="shown" class="main" expand="block" color="danger" @click="clear()">
-        {{ t('pages.cast.stopPresenting') }}
-      </ion-button>
-      <ion-button v-else class="main" expand="block" :disabled="disabled" @click="emit('present')">{{ label }}</ion-button>
+          <small v-if="tvNotes">{{ tvNotes }}</small>
+        </span>
+      </button>
+      <ion-fab-button v-if="presenting" class="stop" color="danger" :aria-label="t('pages.cast.stop')" @click="clear()">
+        <ion-icon :icon="square" />
+      </ion-fab-button>
+      <ion-fab-button
+        v-if="!onlyStop"
+        class="main"
+        :disabled="!connected || disabled"
+        :aria-label="t('pages.cast.show')"
+        @click="emit('present')">
+        <ion-icon :icon="play" />
+      </ion-fab-button>
     </div>
   </ion-footer>
 </template>
 <script setup lang="ts">
-  import { IonButton, IonFooter, IonIcon } from '@ionic/vue'
-  import { tvOutline } from 'ionicons/icons'
+  import { IonFabButton, IonFooter, IonIcon } from '@ionic/vue'
+  import { play, square, tvOutline } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { useSongNumberStore } from '@/store'
+  import { type OnTv, useSongNumberStore } from '@/store'
 
   // shown: the TV already displays exactly what this page would send
-  defineProps<{ label: string; shown: boolean; disabled?: boolean }>()
+  const props = defineProps<{ shown: boolean; disabled?: boolean }>()
   const emit = defineEmits<{ present: [] }>()
   const { t } = useI18n()
   const songNumberStore = useSongNumberStore()
   const { cast, clear, readPresented } = songNumberStore
   const { castButton, connected, connecting, onTv, presenting } = storeToRefs(songNumberStore)
 
+  const onlyStop = computed(() => props.shown || (presenting.value && props.disabled))
+
+  const song = (tv: OnTv) => [tv.number, tv.title].filter(Boolean).join(' · ')
   const tvText = computed(() => {
+    if (!connected.value) return t(connecting.value ? 'pages.cast.connecting' : 'pages.cast.connect')
     const tv = onTv.value
     if (!tv) return t('pages.cast.connected')
-    const value = tv.info || [tv.number, tv.title].filter(Boolean).join(' · ') || tv.notes
+    const value = tv.info || song(tv) || tv.notes
     return value ? t('pages.cast.onTv', { value }) : t('pages.cast.empty')
   })
+  const tvNotes = computed(() => (onTv.value && song(onTv.value) && onTv.value.notes) || '')
 </script>
 <style scoped>
   /* the page scrolls behind it */
@@ -51,8 +63,8 @@
 
   .bar {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
+    gap: 12px;
     max-width: 720px;
     margin: 0 auto;
     padding: 8px 16px;
@@ -60,18 +72,12 @@
 
   .tv {
     display: flex;
-    align-items: center;
-    min-width: 0;
-    min-height: 36px;
-  }
-
-  .tv button {
-    display: flex;
     flex: 1;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    padding: 8px 0;
+    min-height: 48px;
+    padding: 0;
     border: 0;
     background: none;
     color: inherit;
@@ -83,34 +89,33 @@
     flex: none;
   }
 
-  .tv span {
+  .text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .text > * {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .stop,
   .main {
-    min-height: 52px;
+    flex: none;
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 600;
   }
 
   @media (orientation: landscape) and (max-height: 500px) {
     .bar {
-      flex-direction: row;
-      align-items: center;
-      gap: 16px;
       padding: 4px 16px;
     }
 
-    .tv,
+    .stop,
     .main {
-      flex: 1;
-    }
-
-    .main {
-      min-height: 44px;
+      width: 48px;
+      height: 48px;
     }
   }
 </style>

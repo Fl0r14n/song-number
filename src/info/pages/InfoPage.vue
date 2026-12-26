@@ -18,7 +18,7 @@
         <ion-textarea clearInput :rows="6" :placeholder="t('pages.info.textArea')" v-model="info" />
       </ion-item>
     </ion-content>
-    <present-bar :label="t('pages.info.show')" :shown="isInfoShown" :disabled="!info" @present="presentInfo()" />
+    <present-bar :shown="isInfoShown" :disabled="!info" @present="presentInfo()" />
   </ion-page>
 </template>
 <script setup lang="ts">

@@ -7,6 +7,8 @@ import { useLoggerStore } from '@/store'
 
 const APPLICATION_ID = '20CAA3A2'
 const NAMESPACE = 'urn:x-cast:ro.biserica2.cast.songnumber'
+// the name in the Cast Developer Console
+const RECEIVER_NAME = 'SongNumber'
 
 export const useChromeCastStore = defineStore('ChromeCastStore', () => {
   const log = useLoggerStore()
@@ -29,7 +31,7 @@ export const useChromeCastStore = defineStore('ChromeCastStore', () => {
         if (e.state !== 'connected') event.value = undefined
         state.value = e.state
       })
-      await Cast.initialize({ appId: APPLICATION_ID, namespace: NAMESPACE })
+      await Cast.initialize({ appId: APPLICATION_ID, namespace: NAMESPACE, receiverName: RECEIVER_NAME })
     } catch (err) {
       logError(err)
     }
