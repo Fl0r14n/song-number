@@ -1,5 +1,11 @@
 export const ro = {
   pages: {
+    tabs: {
+      song: 'Cântare',
+      message: 'Mesaj',
+      books: 'Cărți',
+      settings: 'Setări'
+    },
     cast: {
       connect: 'Conectează la TV',
       connecting: 'Se conectează la TV…',
@@ -13,7 +19,13 @@ export const ro = {
       title: 'Prezintă numărul cântării',
       book: 'Carte',
       notes: 'Notițe',
-      digit: 'Cifra {value}'
+      digit: 'Cifra {value}',
+      songs: 'Cântările de azi',
+      addSong: 'Adaugă la cântările de azi',
+      removeSong: 'Scoate cântarea {value}',
+      clearSongs: 'Golește',
+      clearDialog: 'Golești cântările de azi?',
+      onTv: 'Pe TV'
     },
     info: {
       title: 'Prezintă informații generale',
@@ -24,6 +36,9 @@ export const ro = {
       emptyHint: 'Importă o colecție gata făcută sau adaugă propria carte cu butonul +.',
       import: 'Importă o colecție',
       title: 'Cărți',
+      options: 'Opțiuni pentru {value}',
+      reorder: 'Reordonează cărțile',
+      done: 'Gata',
       edit: 'Editează',
       delete: 'Șterge',
       cancel: 'Anulează',
@@ -65,11 +80,11 @@ export const ro = {
     },
     collectionModal: {
       title: 'Colecții',
-      editDialog: 'Editați {value}?',
+      editDialog: 'Redenumește {value}',
       removeDialog: 'Eliminați {value}?',
       addDialog: 'Adaugă colecție',
       add: 'Adaugă',
-      edit: 'Editează',
+      edit: 'Redenumește',
       cancel: 'Anulează',
       remove: 'Elimină',
       permanentRemoval: 'Această operație va șterge și cărțile din colecție!',

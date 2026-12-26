@@ -9,6 +9,13 @@ export type Book = {
   thumb?: string
 }
 
+export type Song = {
+  number: string
+  title: string
+  description: string
+  notes: string
+}
+
 export type Language = {
   code?: string
   name?: string
@@ -25,7 +32,6 @@ export type BookResourceCollection = {
 export type BookCollection = {
   name?: string
   books?: Book[]
-  reorder?: boolean
 }
 
 // books are persisted and re-imported, so compare by content rather than object identity

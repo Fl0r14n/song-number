@@ -61,7 +61,7 @@ SongNumber is a small mobile app that will allow user to set a song number from 
 #### Android
 
 - From android studio build the project and run it on mobile device
-- To change the android version edit `./android/app/build.gradle`
+- The android version comes from `package.json`, `bun run sync` sets it
 
 ### Setup Receiver App
 

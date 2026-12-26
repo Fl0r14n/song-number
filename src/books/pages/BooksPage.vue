@@ -21,39 +21,41 @@
         <ion-button @click="importCollection()">{{ t('pages.books.import') }}</ion-button>
       </div>
       <ion-item-group v-for="collection in collections" :key="objectKey(collection)">
-        <ion-item-sliding ref="slidersRef">
-          <ion-item>
-            <ion-label color="medium">{{ collection.name }}</ion-label>
+        <ion-item-divider>
+          <ion-label>{{ collection.name }}</ion-label>
+          <ion-button v-if="reordered === collection" slot="end" fill="clear" @click="reordered = undefined">
+            {{ t('pages.books.done') }}
+          </ion-button>
+          <ion-button
+            v-else
+            slot="end"
+            fill="clear"
+            color="medium"
+            :aria-label="t('pages.books.options', { value: collection.name })"
+            @click="openCollectionMenu(collection)">
+            <ion-icon slot="icon-only" :icon="ellipsisVertical" />
+          </ion-button>
+        </ion-item-divider>
+        <ion-reorder-group :disabled="reordered !== collection" @ionItemReorder="reorderBook(collection, $event)">
+          <ion-item v-for="b in collection.books" :key="objectKey(b)" :color="isSameBook(b, book) ? 'primary' : ''">
+            <ion-thumbnail slot="start">
+              <img :src="b.thumb" alt="" />
+            </ion-thumbnail>
+            <ion-label>
+              <h2>{{ b.title }}</h2>
+              <p>{{ b.description }}</p>
+            </ion-label>
+            <ion-button
+              v-if="reordered !== collection"
+              slot="end"
+              fill="clear"
+              :color="isSameBook(b, book) ? 'light' : 'medium'"
+              :aria-label="t('pages.books.options', { value: b.title })"
+              @click="openBookMenu(b, collection)">
+              <ion-icon slot="icon-only" :icon="ellipsisVertical" />
+            </ion-button>
+            <ion-reorder slot="end" />
           </ion-item>
-          <ion-item-options side="end">
-            <ion-item-option color="primary" @click="collection.reorder = !collection.reorder">
-              <ion-icon :icon="reorderFourOutline" />
-            </ion-item-option>
-          </ion-item-options>
-        </ion-item-sliding>
-        <ion-reorder-group :disabled="!collection.reorder" @ionItemReorder="reorderBook(collection, $event)">
-          <ion-item-sliding v-for="b in collection.books" :key="objectKey(b)" ref="slidersRef">
-            <ion-item :color="isSameBook(b, book) ? 'primary' : ''">
-              <ion-thumbnail slot="start">
-                <img :src="b.thumb" alt="book-thumb" />
-              </ion-thumbnail>
-              <ion-label>
-                <h2>{{ b.title }}</h2>
-                <p>{{ b.description }}</p>
-              </ion-label>
-              <ion-reorder slot="end" />
-            </ion-item>
-            <ion-item-options side="start">
-              <ion-item-option color="secondary" @click="editBook(b, collection)">
-                <ion-icon :icon="create" size="large" />
-              </ion-item-option>
-            </ion-item-options>
-            <ion-item-options side="end">
-              <ion-item-option color="danger" @click="removeBook(b, collection)">
-                <ion-icon :icon="trash" size="large" />
-              </ion-item-option>
-            </ion-item-options>
-          </ion-item-sliding>
         </ion-reorder-group>
       </ion-item-group>
       <ion-fab vertical="bottom" horizontal="end" slot="fixed">
@@ -75,10 +77,8 @@
     IonHeader,
     IonIcon,
     IonItem,
+    IonItemDivider,
     IonItemGroup,
-    IonItemOption,
-    IonItemOptions,
-    IonItemSliding,
     IonLabel,
     IonPage,
     IonReorder,
@@ -89,13 +89,15 @@
     type ItemReorderEventDetail,
     modalController
   } from '@ionic/vue'
-  import { add, create, libraryOutline, list, reorderFourOutline, trash } from 'ionicons/icons'
+  import { add, create, ellipsisVertical, libraryOutline, list, reorderFourOutline, trash } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { ref } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import { useCollectionDialogs } from '@/books/collection-dialogs'
   import BookModal from '@/books/components/BookModal.vue'
   import CollectionModal from '@/books/components/CollectionModal.vue'
   import ImportModal from '@/config/components/ImportModal.vue'
+  import { openMenu } from '@/layout/menu'
   import { type Book, type BookCollection, isSameBook, objectKey, useSongBooksStore, useSongNumberStore } from '@/store'
 
   const { t } = useI18n()
@@ -104,7 +106,8 @@
   const songBooksStore = useSongBooksStore()
   const { addBook: addToCollection, deleteBook: delFromCollection, editBook: editInCollection } = songBooksStore
   const { collections, isLoaded } = storeToRefs(songBooksStore)
-  const slidersRef = ref<(typeof IonItemSliding)[]>([])
+  const { renameCollection, removeCollection } = useCollectionDialogs()
+  const reordered = ref<BookCollection>()
 
   const addBook = async () => {
     const modal = await modalController.create({
@@ -116,7 +119,6 @@
     })
     await modal.present()
     const { data } = await modal.onDidDismiss()
-    closeItemSliders()
     if (data) {
       const { label } = data
       delete data.label
@@ -152,7 +154,6 @@
     })
     await modal.present()
     const { data } = await modal.onDidDismiss()
-    closeItemSliders()
     if (data) {
       if (data.label === c.name) {
         delete data.label
@@ -172,26 +173,23 @@
       header: t('pages.books.removeBook', { value: item.title }),
       message: t('pages.books.permanentRemoval'),
       buttons: [
-        {
-          text: t('pages.books.cancel'),
-          handler: () => {
-            closeItemSliders()
-          }
-        },
-        {
-          text: t('pages.books.remove'),
-          handler: () => {
-            closeItemSliders()
-            delFromCollection(item, collection)
-          }
-        }
+        { text: t('pages.books.cancel'), role: 'cancel' },
+        { text: t('pages.books.remove'), role: 'destructive', handler: () => delFromCollection(item, collection) }
       ]
     })
     await confirm.present()
   }
-  const closeItemSliders = () => {
-    for (const v of slidersRef.value) (v as any).$el.close()
-  }
+  const openBookMenu = (b: Book, collection: BookCollection) =>
+    openMenu(b.title || '', [
+      { text: t('pages.books.edit'), icon: create, run: () => editBook(b, collection) },
+      { text: t('pages.books.delete'), icon: trash, isDestructive: true, run: () => removeBook(b, collection) }
+    ])
+  const openCollectionMenu = (collection: BookCollection) =>
+    openMenu(collection.name || '', [
+      { text: t('pages.collectionModal.edit'), icon: create, run: () => renameCollection(collection) },
+      { text: t('pages.books.reorder'), icon: reorderFourOutline, run: () => (reordered.value = collection) },
+      { text: t('pages.books.delete'), icon: trash, isDestructive: true, run: () => removeCollection(collection) }
+    ])
 </script>
 <style scoped>
   .empty {

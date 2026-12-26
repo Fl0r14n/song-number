@@ -15,6 +15,30 @@
 @import '@ionic/vue/css/flex-utils.css';
 @import '@ionic/vue/css/display.css';
 
+/* one warm accent, darker on white so that it stays readable */
+:root {
+  --ion-color-primary: #8a5a00;
+  --ion-color-primary-rgb: 138, 90, 0;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #794f00;
+  --ion-color-primary-tint: #966b1a;
+}
+
+/* dim rooms: no pure white, and nothing glaring */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #eeb04c;
+    --ion-color-primary-rgb: 238, 176, 76;
+    --ion-color-primary-contrast: #000;
+    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-shade: #d19b43;
+    --ion-color-primary-tint: #f0b85e;
+    --ion-text-color: #ece7df;
+    --ion-text-color-rgb: 236, 231, 223;
+  }
+}
+
 /* a tab's content: a readable column on wide screens */
 ion-content.page {
   --page-gutter: 16px;

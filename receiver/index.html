@@ -1,65 +1,89 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">
-  <style type="text/css">
+  <meta charset="utf-8">
+  <title>SongNumber Cast App</title>
+  <style>
     body {
+      margin: 0;
       overflow: hidden;
+      background: #000;
+      color: #fff;
+      font-family: Roboto, sans-serif;
+      font-weight: bold;
     }
 
-    .type {
-      display: none;
+    /* some TVs cut off the edges */
+    .content {
+      box-sizing: border-box;
+      width: 100vw;
+      height: 100vh;
+      padding: 5vh 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
     }
 
-    .info {
-      font-size: 6rem;
+    .cover {
+      flex: none;
+      max-width: 34vw;
+      max-height: 86vh;
+      margin-right: 4vw;
+      border-radius: 1vh;
+    }
+
+    .text {
+      flex: 1;
+      min-width: 0;
+      max-height: 90vh;
+      overflow-wrap: break-word;
+      line-height: 1.15;
     }
 
     .number {
-      font-weight: bolder;
-      font-size: 15rem;
-    }
-
-    .notes {
-      color: aqua;
-    }
-
-    .title {
-      font-size: 7.5rem;
+      line-height: 1;
+      white-space: nowrap;
     }
 
     .subtitle {
-      color: lightgrey;
+      margin-top: 1vh;
+      font-size: 4.5vh;
+      font-weight: normal;
+      color: #bbb;
     }
 
-    .content {
-      height: 720PX;
-      width: 1280PX;
-      text-align: center;
-      border: 0 solid silver;
-      display: table-cell;
-      vertical-align: middle;
-      color: white;
-      background-color: #000000;
-      font-weight: bold;
-      font-family: 'Roboto', sans-serif;
-      font-size: 4rem;
+    .notes {
+      margin-top: 4vh;
+      color: #7fe3ff;
+    }
+
+    .info {
+      white-space: pre-line;
+    }
+
+    .text > :empty,
+    .cover:not([src]) {
+      display: none;
     }
   </style>
-  <title>SongNumber Cast App</title>
 </head>
 <body>
 <div class="content">
-  <div class="type"></div>
-  <div class="info"></div>
-  <div class="number"></div>
-  <div class="title"></div>
-  <div class="subtitle"></div>
-  <div class="notes"></div>
+  <img class="cover" alt="">
+  <div class="text">
+    <div class="info"></div>
+    <div class="number"></div>
+    <div class="title"></div>
+    <div class="subtitle"></div>
+    <div class="notes"></div>
+  </div>
 </div>
-<script type="text/javascript" src="//www.gstatic.com/cast/sdk/libs/receiver/2.0.0/cast_receiver.js"></script>
-<script type="text/javascript">
+<script src="//www.gstatic.com/cast/sdk/libs/receiver/2.0.0/cast_receiver.js"></script>
+<script>
   const NAMESPACE = 'urn:x-cast:ro.biserica2.cast.songnumber'
+  // the app finds a TV that runs this page by this text, so it must stay the name in the Cast console
+  const STATUS = 'SongNumber'
   const CLOSE_AFTER = 60 * 60 * 1000
   const LEAVE_WITHIN = 10 * 1000
   const READ = 0
@@ -68,74 +92,77 @@
   const CLEAR = 3
   const LEAVE = 4
 
-  const element = name => document.getElementsByClassName(name)[0]
+  let shown = { type: CLEAR }
+  let leftAt = 0
+
+  const element = name => document.querySelector(`.${name}`)
 
   const setText = values => {
-    for (const name of Object.keys(values)) element(name).innerHTML = values[name] || ''
+    for (const name of Object.keys(values)) element(name).textContent = values[name] || ''
   }
 
   const setCover = thumb => {
-    element('content').style = thumb ? `background: #000000 url("${thumb}") center / contain no-repeat` : ''
+    if (thumb) element('cover').src = thumb
+    else element('cover').removeAttribute('src')
+  }
+
+  // the largest text that fits: each one shrinks from its largest size to its smallest, in vh
+  const SIZES = { info: [20, 5], number: [58, 20], title: [9, 5], notes: [9, 5] }
+  const fit = () => {
+    const text = element('text')
+    for (const share of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0]) {
+      for (const name of Object.keys(SIZES)) {
+        const [largest, smallest] = SIZES[name]
+        element(name).style.fontSize = `${smallest + (largest - smallest) * share}vh`
+      }
+      const { width, height } = text.getBoundingClientRect()
+      if (text.scrollWidth <= Math.ceil(width) && text.scrollHeight <= Math.ceil(height)) return
+    }
   }
 
   const presented = () => {
-    switch (Number(element('type').innerHTML)) {
-      case SONG:
-        return {
-          type: SONG,
-          number: element('number').innerHTML,
-          book: {
-            title: element('title').innerHTML,
-            description: element('subtitle').innerHTML,
-            thumb: element('content').style.background
-          },
-          notes: element('notes').innerHTML
-        }
-      case INFO:
-        return { type: INFO, message: element('info').innerHTML }
-      default:
-        return { type: CLEAR }
-    }
+    if (shown.type === INFO) return shown
+    if (shown.type !== SONG) return { type: CLEAR }
+    const { title, description, thumb } = shown.book
+    return { type: SONG, number: shown.number, notes: shown.notes, book: { title, description, thumb: !!thumb } }
   }
 
   const present = data => {
-    element('type').innerHTML = data.type
-    setText({ number: data.number, notes: data.notes, info: data.message })
+    if (data.type === INFO) shown = { type: INFO, message: data.message }
+    else if (data.type === CLEAR) shown = { type: CLEAR }
     // a song without a book keeps the title and cover that are already on the screen
-    if (data.type === SONG && !data.book) return
-    const book = data.book || {}
-    setText({ title: book.title, subtitle: book.description })
+    else shown = { type: SONG, number: data.number, notes: data.notes, book: data.book || shown.book || {} }
+
+    const { number, notes, message, book = {} } = shown
+    setText({ number, notes, info: message, title: book.title, subtitle: book.description })
     setCover(book.thumb)
+    fit()
   }
 
   const processMessage = (senderId, data) => {
-    if (data.type === LEAVE) {
-      window.leftAt = Date.now()
-      return
-    }
     if (data.type === READ) {
-      window.messageBus.send(senderId, Object.assign({ isFeedback: true }, presented()))
+      window.messageBus.send(senderId, presented())
+    } else if (data.type === LEAVE) {
+      leftAt = Date.now()
     } else if ([SONG, INFO, CLEAR].includes(data.type)) {
       present(data)
-      window.messageBus.broadcast(data)
+      window.messageBus.broadcast(presented())
     }
-    window.castReceiverManager.setApplicationState(data)
   }
 
   window.onload = () => {
     cast.receiver.logger.setLevelValue(0)
     const manager = cast.receiver.CastReceiverManager.getInstance()
-    window.castReceiverManager = manager
+    // a cover needs a moment before its width is known
+    element('cover').onload = fit
+    element('cover').onerror = () => setCover()
 
     let closeTimer
-    manager.onReady = () => manager.setApplicationState('Application status is ready...')
-    manager.onSenderConnected = event => console.log(`connected: ${event.data}`)
-    manager.onSenderDisconnected = event => {
-      console.log(`disconnected: ${event.data}`)
-      // the last phone disconnected on purpose. An Android phone has two connections, so only the last one to go counts
-      if (!manager.getSenders().length && Date.now() - window.leftAt < LEAVE_WITHIN) window.close()
-      // a locked phone switches its Wi-Fi off within seconds, and the song has to stay without it
+    manager.onSenderDisconnected = () => {
       clearTimeout(closeTimer)
+      // the last phone disconnected on purpose. An Android phone has two connections, so only the last one to go counts
+      if (!manager.getSenders().length && Date.now() - leftAt < LEAVE_WITHIN) window.close()
+      // a locked phone switches its Wi-Fi off within seconds, and the song has to stay without it
       closeTimer = setTimeout(() => {
         if (!manager.getSenders().length) window.close()
       }, CLOSE_AFTER)
@@ -143,7 +170,7 @@
 
     window.messageBus = manager.getCastMessageBus(NAMESPACE, cast.receiver.CastMessageBus.MessageType.JSON)
     window.messageBus.onMessage = event => processMessage(event.senderId, event.data)
-    manager.start({ statusText: 'Application is starting' })
+    manager.start({ statusText: STATUS })
   }
 </script>
 </body>

@@ -62,7 +62,7 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const presenting = computed(() => onTv.value?.type === MessageType.SONG || onTv.value?.type === MessageType.INFO)
   const castButton = computed(() => ({
     disabled: state.value === 'disabled',
-    color: (connected.value && 'secondary') || 'primary',
+    color: (connected.value && 'success') || 'primary',
     src: 'icon/cast-icon.svg'
   }))
   const digits = storageRef<Digit[]>(STORAGE_ID_DIGITS, [

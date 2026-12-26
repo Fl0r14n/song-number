@@ -13,24 +13,18 @@
   </ion-header>
   <ion-content class="ion-padding">
     <ion-reorder-group :disabled="false" @ionItemReorder="reorderCollection($event)">
-      <ion-item-sliding v-for="collection in collections" :key="objectKey(collection)" ref="slidersRef">
-        <ion-item>
-          <ion-label>{{ collection.name }}</ion-label>
-          <ion-reorder slot="end" />
-        </ion-item>
-        <ion-item-options side="start">
-          <ion-item-option color="secondary" @click="editCollection(collection)">
-            <ion-icon :icon="create" />
-            {{ t('pages.books.edit') }}
-          </ion-item-option>
-        </ion-item-options>
-        <ion-item-options side="end">
-          <ion-item-option color="danger" @click="removeCollection(collection)">
-            <ion-icon :icon="trash" />
-            {{ t('pages.books.delete') }}
-          </ion-item-option>
-        </ion-item-options>
-      </ion-item-sliding>
+      <ion-item v-for="collection in collections" :key="objectKey(collection)">
+        <ion-reorder slot="start" />
+        <ion-label>{{ collection.name }}</ion-label>
+        <ion-button
+          slot="end"
+          fill="clear"
+          color="medium"
+          :aria-label="t('pages.books.options', { value: collection.name })"
+          @click="openCollectionMenu(collection)">
+          <ion-icon slot="icon-only" :icon="ellipsisVertical" />
+        </ion-button>
+      </ion-item>
     </ion-reorder-group>
     <ion-fab vertical="bottom" horizontal="end" slot="fixed">
       <ion-fab-button @click="addCollection()">
@@ -41,7 +35,6 @@
 </template>
 <script lang="ts" setup>
   import {
-    alertController,
     IonButton,
     IonButtons,
     IonContent,
@@ -50,9 +43,6 @@
     IonHeader,
     IonIcon,
     IonItem,
-    IonItemOption,
-    IonItemOptions,
-    IonItemSliding,
     IonLabel,
     IonReorder,
     IonReorderGroup,
@@ -61,111 +51,23 @@
     type ItemReorderEventDetail,
     modalController
   } from '@ionic/vue'
-  import { add, closeCircle, create, trash } from 'ionicons/icons'
+  import { add, closeCircle, create, ellipsisVertical, trash } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
-  import { ref } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import { useCollectionDialogs } from '@/books/collection-dialogs'
+  import { openMenu } from '@/layout/menu'
   import { type BookCollection, objectKey, useSongBooksStore } from '@/store'
 
   const { t } = useI18n()
   const { dismiss } = modalController
-  const slidersRef = ref<(typeof IonItemSliding)[]>([])
-  const songBooksStore = useSongBooksStore()
-  const { collections } = storeToRefs(songBooksStore)
-  const closeItemSliders = () => {
-    for (const v of slidersRef.value) (v as any).$el.close()
-  }
+  const { collections } = storeToRefs(useSongBooksStore())
+  const { addCollection, renameCollection, removeCollection } = useCollectionDialogs()
 
-  const addCollection = async () => {
-    const confirm = await alertController.create({
-      header: t('pages.collectionModal.addDialog'),
-      inputs: [
-        {
-          name: 'label',
-          placeholder: t('pages.collectionModal.collection'),
-          type: 'text',
-          attributes: {
-            minlength: 1
-          }
-        }
-      ],
-      buttons: [
-        {
-          text: t('pages.collectionModal.cancel'),
-          handler: () => closeItemSliders()
-        },
-        {
-          text: t('pages.collectionModal.add'),
-          handler: data => {
-            closeItemSliders()
-            if (data.label.length) {
-              collections.value.push({ name: data.label })
-              return true
-            }
-            return false
-          }
-        }
-      ]
-    })
-    await confirm.present()
-  }
-
-  const removeCollection = async (collection: BookCollection) => {
-    const confirm = await alertController.create({
-      header: t('pages.collectionModal.removeDialog', { value: collection.name }),
-      message: t('pages.collectionModal.permanentRemoval'),
-      buttons: [
-        {
-          text: t('pages.collectionModal.cancel'),
-          handler: () => closeItemSliders()
-        },
-        {
-          text: t('pages.collectionModal.remove'),
-          handler: () => {
-            closeItemSliders()
-            const idx = collections.value.indexOf(collection)
-            collections.value.splice(idx, 1)
-          }
-        }
-      ]
-    })
-    await confirm.present()
-  }
-  const editCollection = async (collection: BookCollection) => {
-    const confirm = await alertController.create({
-      header: t('pages.collectionModal.editDialog', { value: collection.name }),
-      inputs: [
-        {
-          name: 'label',
-          placeholder: t('pages.collectionModal.collection'),
-          type: 'text',
-          value: collection.name,
-          attributes: {
-            minlength: 1
-          }
-        }
-      ],
-      buttons: [
-        {
-          text: t('pages.collectionModal.cancel'),
-          handler: () => closeItemSliders()
-        },
-        {
-          text: t('pages.collectionModal.edit'),
-          handler: data => {
-            if (data.label.length) {
-              closeItemSliders()
-              collection.name = data.label
-              return true
-            }
-            return false
-          }
-        }
-      ]
-    })
-    await confirm.present()
-  }
-
+  const openCollectionMenu = (collection: BookCollection) =>
+    openMenu(collection.name || '', [
+      { text: t('pages.collectionModal.edit'), icon: create, run: () => renameCollection(collection) },
+      { text: t('pages.books.delete'), icon: trash, isDestructive: true, run: () => removeCollection(collection) }
+    ])
   const reorderCollection = async ({ detail }: CustomEvent<ItemReorderEventDetail>) => {
     collections.value.splice(detail.to, 0, collections.value.splice(detail.from, 1)[0])
     await detail.complete(false)

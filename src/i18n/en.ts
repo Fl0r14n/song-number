@@ -1,5 +1,11 @@
 export const en = {
   pages: {
+    tabs: {
+      song: 'Song',
+      message: 'Message',
+      books: 'Books',
+      settings: 'Settings'
+    },
     cast: {
       connect: 'Connect to TV',
       connecting: 'Connecting to TV…',
@@ -13,7 +19,13 @@ export const en = {
       title: 'Display Song Number',
       book: 'Book',
       notes: 'Notes',
-      digit: 'Digit {value}'
+      digit: 'Digit {value}',
+      songs: "Today's songs",
+      addSong: "Add to today's songs",
+      removeSong: 'Remove song {value}',
+      clearSongs: 'Clear',
+      clearDialog: "Clear today's songs?",
+      onTv: 'On the TV'
     },
     info: {
       title: 'Broadcast information',
@@ -24,6 +36,9 @@ export const en = {
       emptyHint: 'Import a ready-made collection, or add your own book with the + button.',
       import: 'Import a collection',
       title: 'Books',
+      options: 'Options for {value}',
+      reorder: 'Reorder books',
+      done: 'Done',
       edit: 'Edit',
       delete: 'Delete',
       cancel: 'Cancel',
@@ -64,11 +79,11 @@ export const en = {
     },
     collectionModal: {
       title: 'Collections',
-      editDialog: 'Edit {value}?',
+      editDialog: 'Rename {value}',
       removeDialog: 'Remove {value}?',
       addDialog: 'Add new collection',
       add: 'Add',
-      edit: 'Edit',
+      edit: 'Rename',
       cancel: 'Cancel',
       remove: 'Remove',
       permanentRemoval: 'This operation will also remove the books in the collection!',

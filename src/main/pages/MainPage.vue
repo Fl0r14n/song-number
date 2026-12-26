@@ -33,6 +33,7 @@
             <ion-input v-model="notes" :label="t('pages.main.notes')" label-placement="floating" />
           </ion-item>
         </div>
+        <song-list class="songs" />
       </div>
     </ion-content>
     <present-bar :shown="isNumberShown" @present="presentNumber()" />
@@ -60,6 +61,7 @@
   import { useI18n } from 'vue-i18n'
   import PresentBar from '@/layout/components/PresentBar.vue'
   import SelectBookModal from '@/main/components/SelectBookModal.vue'
+  import SongList from '@/main/components/SongList.vue'
   import SongNumber from '@/main/components/SongNumber.vue'
   import { useSongBooksStore, useSongNumberStore } from '@/store'
 
@@ -108,6 +110,10 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px 32px;
       align-items: center;
+    }
+
+    .songs {
+      grid-column: 1 / -1;
     }
   }
 </style>
