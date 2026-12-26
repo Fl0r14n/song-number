@@ -13,50 +13,24 @@
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content :fullscreen="true" class="ion-padding">
+    <ion-content :fullscreen="true" class="page">
       <ion-item>
         <ion-textarea clearInput :rows="6" :placeholder="t('pages.info.textArea')" v-model="info" />
       </ion-item>
-      <ion-fab vertical="bottom" horizontal="start" slot="fixed">
-        <ion-fab-button :disabled="presentedButton.disabled" :color="presentedButton.color" @click="readPresented()">
-          <ion-icon :icon="presentedButton.icon" />
-        </ion-fab-button>
-      </ion-fab>
-      <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-        <ion-fab-button :disabled="presentButton.disabled" :color="presentButton.color" @click="presentInfo(presentButton.presenting)">
-          <ion-icon :icon="presentButton.icon" />
-        </ion-fab-button>
-      </ion-fab>
     </ion-content>
+    <present-bar :label="t('pages.info.show')" :shown="isInfoShown" :disabled="!info" @present="presentInfo()" />
   </ion-page>
 </template>
 <script setup lang="ts">
-  import {
-    IonButtons,
-    IonContent,
-    IonFab,
-    IonFabButton,
-    IonHeader,
-    IonIcon,
-    IonItem,
-    IonPage,
-    IonTextarea,
-    IonTitle,
-    IonToolbar
-  } from '@ionic/vue'
+  import { IonButtons, IonContent, IonFabButton, IonHeader, IonIcon, IonItem, IonPage, IonTextarea, IonTitle, IonToolbar } from '@ionic/vue'
   import { informationCircle } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
+  import PresentBar from '@/layout/components/PresentBar.vue'
   import { useSongNumberStore } from '@/store'
 
   const { t } = useI18n()
   const songNumberStore = useSongNumberStore()
-  const { cast, readPresented, presentInfo } = songNumberStore
-  const { info, castButton, presentedButton, presentButton } = storeToRefs(songNumberStore)
+  const { cast, presentInfo } = songNumberStore
+  const { info, castButton, isInfoShown } = storeToRefs(songNumberStore)
 </script>
-<style>
-  ion-header ion-fab-button {
-    margin-right: 8px;
-    padding: 2px;
-  }
-</style>

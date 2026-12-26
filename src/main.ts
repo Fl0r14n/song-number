@@ -11,7 +11,7 @@ import { i18n } from '@/i18n'
 import LayoutPage from '@/layout/pages/LayoutPage.vue'
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes: [
     {
       path: '/',
@@ -56,12 +56,11 @@ const app = createApp(App)
   .use(IonicVue, {
     // no experimentalCloseWatcher: the Capacitor WebView supports CloseWatcher but never fires it for the
     // hardware back button (it sends the `backbutton` event), so Ionic's back handlers would never run
-    innerHTMLTemplatesEnabled: true
   })
   .use(router)
   .use(i18n)
 
-router.isReady().then(async () => {
+void router.isReady().then(async () => {
   await defineCustomElements(globalThis.window)
   app.mount('#app')
 })

@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      # there is no lockfile on purpose, so this also shows when a new release of a dependency breaks the build
+      - run: bun install
+      - run: bun fmt --check
+      - run: bun run check
+      - run: bun run lint
+      - run: bun run bundle

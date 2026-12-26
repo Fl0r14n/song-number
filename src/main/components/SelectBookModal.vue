@@ -17,7 +17,11 @@
         <ion-item-divider>
           <ion-label>{{ collection.name }}</ion-label>
         </ion-item-divider>
-        <ion-item v-for="item of collection.books" :key="objectKey(item)" @click="selectBook(item)" :color="isSameBook(item, book) ? 'primary' : ''">
+        <ion-item
+          v-for="item of collection.books"
+          :key="objectKey(item)"
+          @click="selectBook(item)"
+          :color="isSameBook(item, book) ? 'primary' : ''">
           <ion-thumbnail slot="start">
             <img :src="item.thumb" alt="item-thumb" />
           </ion-thumbnail>

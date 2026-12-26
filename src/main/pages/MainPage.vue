@@ -13,42 +13,35 @@
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content :fullscreen="true" class="ion-padding">
-      <song-number v-model="digits" />
-      <ion-item class="ion-padding-start ion-padding-end">
-        <ion-input v-model="notes" :label="t('pages.main.notes')" label-placement="floating" />
-      </ion-item>
-      <ion-item class="ion-padding" @click="openSelectBookModal()">
-        <ion-thumbnail slot="start" v-if="book?.thumb">
-          <img :src="book.thumb" alt="book-thumb" />
-        </ion-thumbnail>
-        <ion-label>
-          <template v-if="book.title">
-            <h3>{{ book.title }}</h3>
-            <p>{{ book.description }}</p>
-          </template>
-          <h2 v-else>{{ t('pages.main.book') }}</h2>
-        </ion-label>
-      </ion-item>
-      <ion-fab vertical="bottom" horizontal="start" slot="fixed">
-        <ion-fab-button :disabled="presentedButton.disabled" :color="presentedButton.color" @click="readPresented()">
-          <ion-icon :icon="presentedButton.icon" />
-        </ion-fab-button>
-      </ion-fab>
-      <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-        <ion-fab-button :disabled="presentButton.disabled" :color="presentButton.color" @click="presentNumber(presentButton.presenting)">
-          <ion-icon :icon="presentButton.icon" />
-        </ion-fab-button>
-      </ion-fab>
+    <ion-content :fullscreen="true" class="page">
+      <div class="song">
+        <song-number v-model="digits" />
+        <div class="details">
+          <ion-item button :detail="false" @click="openSelectBookModal()">
+            <ion-thumbnail slot="start" v-if="book?.thumb">
+              <img :src="book.thumb" alt="book-thumb" />
+            </ion-thumbnail>
+            <ion-label>
+              <template v-if="book.title">
+                <h3>{{ book.title }}</h3>
+                <p>{{ book.description }}</p>
+              </template>
+              <h2 v-else>{{ t('pages.main.book') }}</h2>
+            </ion-label>
+          </ion-item>
+          <ion-item>
+            <ion-input v-model="notes" :label="t('pages.main.notes')" label-placement="floating" />
+          </ion-item>
+        </div>
+      </div>
     </ion-content>
+    <present-bar :label="t('pages.main.show', { value: number }).trim()" :shown="isNumberShown" @present="presentNumber()" />
   </ion-page>
 </template>
 <script setup lang="ts">
   import {
-    alertController,
     IonButtons,
     IonContent,
-    IonFab,
     IonFabButton,
     IonHeader,
     IonIcon,
@@ -59,23 +52,30 @@
     IonThumbnail,
     IonTitle,
     IonToolbar,
-    modalController
+    modalController,
+    useIonRouter
   } from '@ionic/vue'
   import { musicalNotes } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
-  import { watch } from 'vue'
   import { useI18n } from 'vue-i18n'
+  import PresentBar from '@/layout/components/PresentBar.vue'
   import SelectBookModal from '@/main/components/SelectBookModal.vue'
   import SongNumber from '@/main/components/SongNumber.vue'
   import { useSongBooksStore, useSongNumberStore } from '@/store'
 
   const { t } = useI18n()
+  const router = useIonRouter()
   const songNumberStore = useSongNumberStore()
-  const { cast, readPresented, presentNumber } = songNumberStore
-  const { book, notes, message, castButton, presentedButton, presentButton, digits } = storeToRefs(songNumberStore)
+  const { cast, presentNumber } = songNumberStore
+  const { book, notes, castButton, digits, number, isNumberShown } = storeToRefs(songNumberStore)
   const { collections } = storeToRefs(useSongBooksStore())
 
   const openSelectBookModal = async () => {
+    // nothing to choose from yet: the Books page offers the import
+    if (!collections.value.length) {
+      router.push({ name: 'books' })
+      return
+    }
     const modal = await modalController.create({
       component: SelectBookModal,
       componentProps: {
@@ -89,49 +89,28 @@
       book.value = data
     }
   }
-
-  watch(message, async data => {
-    if (data.isFeedback) {
-      const { thumb } = data.book || {}
-      let image = ''
-      if (thumb) {
-        image = thumb.match(/\((.*?)\)/)[1].replace(/('|")/g, '')
-        image = `<img src="${image}">`
-      }
-      const notes = (data.notes && `<ion-card-content>${data.notes}</ion-card-content>`) || ''
-      let alertMessage = ''
-      switch (data.type) {
-        case 1: {
-          alertMessage = `
-            ${image}
-            <ion-card-header>
-            <ion-card-title>${data.number} ${data.book.title}</ion-card-title>
-            <ion-card-subtitle>${data.book.description}</ion-card-subtitle>
-            </ion-card-header>
-            ${notes}
-          `
-          break
-        }
-        case 2: {
-          alertMessage = data.message
-          break
-        }
-        default: {
-          alertMessage = t('pages.main.empty')
-        }
-      }
-      const feedbackAlert = await alertController.create({
-        cssClass: 'info-modal',
-        message: alertMessage,
-        buttons: [t('pages.main.close')]
-      })
-      await feedbackAlert.present()
-    }
-  })
 </script>
-<style>
-  ion-header ion-fab-button {
-    margin-right: 8px;
-    padding: 2px;
+<style scoped>
+  .song {
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (max-height: 600px) {
+    ion-content {
+      --padding-top: 8px;
+    }
+
+    .song {
+      gap: 8px;
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .song {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 32px;
+      align-items: center;
+    }
   }
 </style>

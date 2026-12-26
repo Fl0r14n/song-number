@@ -8,7 +8,7 @@
         </ion-title>
       </ion-toolbar>
     </ion-header>
-    <ion-content :fullscreen="true" class="ion-padding">
+    <ion-content :fullscreen="true" class="page with-fab">
       <ion-item-group>
         <ion-item-divider>
           <ion-label>{{ t('pages.config.title') }}</ion-label>

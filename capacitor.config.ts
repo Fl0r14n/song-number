@@ -12,18 +12,6 @@ const config: CapacitorConfig = {
       launchShowDuration: 1000,
       showSpinner: true
     }
-  },
-  cordova: {
-    preferences: {
-      ScrollEnabled: 'false',
-      // 'android-minSdkVersion': '24',
-      BackupWebStorage: 'none',
-      SplashMaintainAspectRatio: 'true',
-      FadeSplashScreenDuration: '300',
-      SplashShowOnlyFirstTime: 'false',
-      SplashScreen: 'screen',
-      SplashScreenDelay: '2000'
-    }
   }
 }
 

@@ -125,3 +125,12 @@
     await askPermission()
   })
 </script>
+<style scoped>
+  /* leaves the form in view on short screens */
+  img {
+    display: block;
+    width: 100%;
+    max-height: min(40vh, 320px);
+    object-fit: contain;
+  }
+</style>

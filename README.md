@@ -4,7 +4,7 @@ SongNumber is a small mobile app that will allow user to set a song number from 
 
 ### Build
 
-- Install dependencies
+- Install dependencies, with [Bun](https://bun.com) 1.5 or newer
   `bun i`
 - Build app
   `bun run build`
@@ -16,21 +16,17 @@ SongNumber is a small mobile app that will allow user to set a song number from 
 - Run app in browser
   `bun run dev`
 
-### Electron
+### Desktop
 
-- Add deployment platform
-  `bunx cap add @capacitor-community/electron`
-- Build and copy files to platform
-  `bun run build-only && bunx cap copy`
-- Open project for electron
-  `bunx cap open @capacitor-community/electron`
+- Build one executable for this machine, with the app inside. It opens in the default browser; casting needs Chrome or Edge
+  `bun run desktop`
 
 ### Android
 
 - Add deployment platform
   `bunx cap add android`
 - Build and copy files to platform
-  `bun run build-only && bunx cap copy`
+  `bun run bundle && bunx cap copy`
 - Generate assets (icon and splash)
   `bun run assets`
 - Shortcut (build + sync)
@@ -49,7 +45,7 @@ SongNumber is a small mobile app that will allow user to set a song number from 
 - Add deployment platform
   `bunx cap add ios`
 - Build and copy files to platform
-  `bun run build-only && bunx cap copy`
+  `bun run bundle && bunx cap copy`
 - Generate assets (icon and splash)
   `bun run assets`
 
@@ -74,7 +70,7 @@ SongNumber is a small mobile app that will allow user to set a song number from 
 - Register an application on the Developers Console (http://cast.google.com/publish). Select the Custom Receiver option
   and specify the URL to where you are hosting the receiver index.html file
 - Insert your App ID in the `APPLICATION_ID` in `src/store/crome-cast.store.ts`
-- Copy index.html from receiver to your own server
+- `.github/workflows/receiver.yml` publishes `receiver/` to GitHub Pages; your own server with HTTPS works too
 
 ### License
 

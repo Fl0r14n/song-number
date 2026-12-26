@@ -1,27 +1,29 @@
 export const ro = {
   pages: {
     cast: {
-      startPresenting: 'Prezintă',
-      stopPresenting: 'Oprește'
+      connect: 'Conectează la TV',
+      connecting: 'Se conectează la TV…',
+      connected: 'Conectat la TV',
+      stopPresenting: 'Oprește',
+      onTv: 'Pe TV: {value}',
+      empty: 'Nimic pe TV'
     },
     main: {
       title: 'Prezintă numărul cântării',
       book: 'Carte',
-      startPresenting: 'Prezintă',
-      stopPresenting: 'Oprește',
-      currentlyPresenting: 'Este afișat:',
-      close: 'Închide',
-      empty: 'Ecaranul este gol',
-      queryState: 'Interoghează afișajul',
-      notes: 'Notițe'
+      notes: 'Notițe',
+      show: 'Arată {value}',
+      digit: 'Cifra {value}'
     },
     info: {
       title: 'Prezintă informații generale',
       textArea: 'Informații generale',
-      startPresenting: 'Prezintă',
-      stopPresenting: 'Oprește'
+      show: 'Arată mesajul'
     },
     books: {
+      empty: 'Nu ai încă nicio carte',
+      emptyHint: 'Importă o colecție gata făcută sau adaugă propria carte cu butonul +.',
+      import: 'Importă o colecție',
       title: 'Cărți',
       edit: 'Editează',
       delete: 'Șterge',
@@ -78,16 +80,13 @@ export const ro = {
   providers: {
     chromecast: {
       session: 'sesiune: ',
-      newSession: 'sesiune nouă: ',
-      sessionUpdated: 'sesiune actualizată',
-      sessionRemoved: 'sesiune eliminată',
       messageReceived: 'primit: ',
-      sendMessage: 'trimis: ',
-      receiverFound: 'receptor găsit',
-      receiverNotFound: 'lista de receptori este goală',
       error: 'eroare: ',
-      success: 'succes: ',
-      stop: 'oprit'
+      permissionTitle: 'Permite accesul la rețea',
+      permission:
+        'Android cere permisiunea ta ca aplicația să poată găsi Chromecastul. În setări, deschide Permisiuni și permite accesul la dispozitivele din apropiere sau la rețeaua locală.',
+      cancel: 'Anulează',
+      settings: 'Setări'
     }
   }
 }

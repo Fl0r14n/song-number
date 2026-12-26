@@ -1,27 +1,29 @@
 export const en = {
   pages: {
     cast: {
-      startPresenting: 'Present',
-      stopPresenting: 'Stop'
+      connect: 'Connect to TV',
+      connecting: 'Connecting to TV…',
+      connected: 'Connected to TV',
+      stopPresenting: 'Stop',
+      onTv: 'On TV: {value}',
+      empty: 'Nothing on the TV'
     },
     main: {
       title: 'Display Song Number',
       book: 'Book',
-      startPresenting: 'Present',
-      stopPresenting: 'Stop',
-      currentlyPresenting: 'On display:',
-      close: 'Close',
-      empty: 'Nothing is displayed',
-      queryState: 'Query State',
-      notes: 'Notes'
+      notes: 'Notes',
+      show: 'Show {value}',
+      digit: 'Digit {value}'
     },
     info: {
       title: 'Broadcast information',
       textArea: 'General Information',
-      startPresenting: 'Present',
-      stopPresenting: 'Stop'
+      show: 'Show message'
     },
     books: {
+      empty: 'No books yet',
+      emptyHint: 'Import a ready-made collection, or add your own book with the + button.',
+      import: 'Import a collection',
       title: 'Books',
       edit: 'Edit',
       delete: 'Delete',
@@ -77,16 +79,13 @@ export const en = {
   providers: {
     chromecast: {
       session: 'session: ',
-      newSession: 'new session: ',
-      sessionUpdated: 'session updated',
-      sessionRemoved: 'session removed',
       messageReceived: 'received: ',
-      sendMessage: 'sent: ',
-      receiverFound: 'receiver found',
-      receiverNotFound: 'receiver list empty',
       error: 'error: ',
-      success: 'success: ',
-      stop: 'stop'
+      permissionTitle: 'Allow access to your network',
+      permission:
+        'Android needs your permission before the app can find the Chromecast. In the settings, open Permissions and allow access to nearby devices or the local network.',
+      cancel: 'Cancel',
+      settings: 'Settings'
     }
   }
 }

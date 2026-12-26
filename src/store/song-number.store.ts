@@ -1,7 +1,6 @@
-import { information, play, square } from 'ionicons/icons'
 import { defineStore, storeToRefs } from 'pinia'
-import { computed } from 'vue'
-import { type Book, ChromeCastState, type Digit, storageRef, useChromeCastStore } from '@/store'
+import { computed, ref, watch } from 'vue'
+import { type Book, type Digit, fitCover, storageRef, useChromeCastStore } from '@/store'
 
 const STORAGE_ID_DIGITS = 'song-number-settings-digits'
 const STORAGE_ID_NOTES = 'song-number-settings-notes'
@@ -15,42 +14,55 @@ enum MessageType {
   CLEAR
 }
 
-export interface PresentButton {
-  icon: string
-  color: string
-  disabled: boolean
-  presenting: boolean
+// what the receiver reports to be on the screen
+export interface OnTv {
+  type: MessageType
+  number: string
+  title: string
+  description: string
+  hasCover: boolean
+  notes: string
+  info: string
 }
 
-const isInitialized = (state: ChromeCastState) => (state & ChromeCastState.INITIALIZED) === ChromeCastState.INITIALIZED
-const isConnected = (state: ChromeCastState) => (state & ChromeCastState.CONNECTED) === ChromeCastState.CONNECTED
+// the receiver answers READ with the HTML of its page, so "&" comes back as "&amp;"
+const htmlToText = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent || ''
 
 export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const chromeCastStore = useChromeCastStore()
   const { send, close, open } = chromeCastStore
   const { message, state } = storeToRefs(chromeCastStore)
-  const connected = computed(() => state.value === ChromeCastState.CONNECTED)
-  const presenting = computed(
-    () => connected.value && (message.value?.type === MessageType.SONG || message.value?.type === MessageType.INFO)
+  const connected = computed(() => state.value === 'connected')
+  // on the way to a connection, or back to one that dropped
+  const connecting = computed(() => state.value === 'connecting' || state.value === 'suspended')
+  const onTv = ref<OnTv>()
+  watch(
+    message,
+    data => {
+      if (!data) {
+        onTv.value = undefined
+        return
+      }
+      const text = (v?: string) => (data.isFeedback && v ? htmlToText(v) : v || '')
+      // a song without a book leaves the one on the TV in place
+      const last = data.type === MessageType.SONG && !data.book ? onTv.value : undefined
+      onTv.value = {
+        type: data.type,
+        number: text(data.number),
+        title: last?.title || text(data.book?.title),
+        description: last?.description || text(data.book?.description),
+        hasCover: last?.hasCover || !!data.book?.thumb,
+        notes: text(data.notes),
+        info: text(data.message)
+      }
+    },
+    { flush: 'sync' }
   )
-  const presentButton = computed(
-    () =>
-      ({
-        presenting: presenting.value,
-        disabled: !connected.value,
-        icon: (presenting.value && square) || play,
-        color: (presenting.value && 'danger') || 'primary'
-      }) as PresentButton
-  )
+  const presenting = computed(() => onTv.value?.type === MessageType.SONG || onTv.value?.type === MessageType.INFO)
   const castButton = computed(() => ({
-    disabled: !isInitialized(state.value),
-    color: (isConnected(state.value) && 'secondary') || 'primary',
+    disabled: state.value === 'disabled',
+    color: (connected.value && 'secondary') || 'primary',
     src: 'icon/cast-icon.svg'
-  }))
-  const presentedButton = computed(() => ({
-    disabled: !isConnected(state.value),
-    color: 'secondary',
-    icon: information
   }))
   const digits = storageRef<Digit[]>(STORAGE_ID_DIGITS, [
     {
@@ -95,40 +107,55 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const info = storageRef(STORAGE_ID_INFO, '')
   const notes = storageRef(STORAGE_ID_NOTES, '')
   const book = storageRef<Book>(STORAGE_ID_BOOK, {})
-  const clear = () => send({ type: MessageType.CLEAR })
+  // counts what was sent to the screen, so that a cover never follows after something newer
+  let shows = 0
+  const show = (msg: any) => {
+    shows++
+    return send(msg)
+  }
+  const clear = () => show({ type: MessageType.CLEAR })
   const cast = () => {
-    if (isConnected(state.value)) {
-      close()
-    } else {
-      open()
-    }
+    if (state.value === 'available') return open()
+    return close()
   }
   const readPresented = () => send({ type: MessageType.READ })
-  const presentInfo = (clr?: boolean) => {
-    if (clr) {
-      clear()
+  const presentInfo = () => show({ type: MessageType.INFO, message: info.value })
+  const isBookOnTv = computed(() => {
+    const tv = onTv.value
+    const { title, description } = book.value
+    return tv?.type === MessageType.SONG && tv.title === (title || '') && tv.description === (description || '')
+  })
+  const presentNumber = async () => {
+    const song = { type: MessageType.SONG, number: number.value, notes: notes.value }
+    const { thumb, ...text } = book.value
+    if (isBookOnTv.value && (onTv.value?.hasCover || !thumb)) {
+      await show(song)
       return
     }
-    send({ type: MessageType.INFO, message: info.value })
+    // a cover can take seconds to arrive, so the number goes ahead of it
+    await show({ ...song, book: text })
+    if (!thumb) return
+    const own = shows
+    const withCover = await fitCover({ ...song, book: { ...text, thumb } })
+    if (own === shows && withCover.book.thumb) await send(withCover)
   }
-  const presentNumber = (clr?: boolean) => {
-    if (clr) {
-      clear()
-      return
-    }
-    send({ type: MessageType.SONG, number: number.value, book: book.value, notes: notes.value })
-  }
+  const isNumberShown = computed(() => isBookOnTv.value && onTv.value?.number === number.value && onTv.value.notes === notes.value)
+  const isInfoShown = computed(() => onTv.value?.type === MessageType.INFO && onTv.value.info === info.value)
+  watch(connected, isOn => {
+    if (isOn) void readPresented()
+  })
   return {
     connected,
+    connecting,
     presenting,
-    presentButton,
     castButton,
-    presentedButton,
     info,
     notes,
     book,
     digits,
-    message,
+    onTv,
+    isNumberShown,
+    isInfoShown,
     clear,
     cast,
     readPresented,

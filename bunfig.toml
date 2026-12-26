@@ -1,0 +1,26 @@
+# one flat node_modules: the Android project points into it
+[install]
+linker = "hoisted"
+
+# The dev server (scripts/server.ts) reads its plugins from here; scripts/build.ts passes the same ones itself.
+[serve.static]
+plugins = ["./scripts/alias.ts", "bun-plugin-vue3"]
+env = "PUBLIC_*"
+
+[serve.static.define]
+__VUE_OPTIONS_API__ = "true"
+__VUE_PROD_DEVTOOLS__ = "false"
+__VUE_PROD_HYDRATION_MISMATCH_DETAILS__ = "false"
+
+[fmt]
+printWidth = 140
+semi = false
+singleQuote = true
+trailingComma = "none"
+arrowParens = "avoid"
+bracketSameLine = true
+vueIndentScriptAndStyle = true
+ignorePatterns = ["downloads/", "public/json/", "**/index.html"]
+
+[fmt.sortImports]
+newlinesBetween = false

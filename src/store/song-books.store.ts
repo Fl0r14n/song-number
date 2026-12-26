@@ -4,11 +4,12 @@ import { isSameBook, storageRef, useLoggerStore } from '@/store'
 
 const STORAGE_ID_COLLECTIONS = 'song-number-settings-collection'
 const STORAGE_ID_DOWNLOADS = 'song-number-settings-downloads'
-const { VITE_DOWNLOADS } = import.meta.env
+// inlined by Bun, which only recognises the literal expression: no destructuring
+const DOWNLOADS = process.env.PUBLIC_DOWNLOADS
 
 export const useSongBooksStore = defineStore('SongBooksStore', () => {
   const log = useLoggerStore()
-  const endpoint = storageRef(STORAGE_ID_DOWNLOADS, VITE_DOWNLOADS)
+  const endpoint = storageRef(STORAGE_ID_DOWNLOADS, DOWNLOADS)
   const collections = storageRef<BookCollection[]>(STORAGE_ID_COLLECTIONS, [])
   const getJson = async <T>(url: string): Promise<T | undefined> => {
     try {

@@ -1,19 +1,50 @@
 /* Core CSS required for Ionic components to work properly */
-@import "@ionic/vue/css/core.css";
-@import "@ionic/vue/css/palettes/dark.system.css";
+@import '@ionic/vue/css/core.css';
+@import '@ionic/vue/css/palettes/dark.system.css';
 
 /* Basic CSS for apps built with Ionic */
-@import "@ionic/vue/css/normalize.css";
-@import "@ionic/vue/css/structure.css";
-@import "@ionic/vue/css/typography.css";
+@import '@ionic/vue/css/normalize.css';
+@import '@ionic/vue/css/structure.css';
+@import '@ionic/vue/css/typography.css';
 
 /* Optional CSS utils that can be commented out */
-@import "@ionic/vue/css/padding.css";
-@import "@ionic/vue/css/float-elements.css";
-@import "@ionic/vue/css/text-alignment.css";
-@import "@ionic/vue/css/text-transformation.css";
-@import "@ionic/vue/css/flex-utils.css";
-@import "@ionic/vue/css/display.css";
+@import '@ionic/vue/css/padding.css';
+@import '@ionic/vue/css/float-elements.css';
+@import '@ionic/vue/css/text-alignment.css';
+@import '@ionic/vue/css/text-transformation.css';
+@import '@ionic/vue/css/flex-utils.css';
+@import '@ionic/vue/css/display.css';
+
+/* a tab's content: a readable column on wide screens */
+ion-content.page {
+  --page-gutter: 16px;
+  --padding-start: max(var(--page-gutter), calc((100% - 720px) / 2));
+  --padding-end: max(var(--page-gutter), calc((100% - 720px) / 2));
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+}
+
+/* room to scroll the last item clear of a floating button */
+ion-content.with-fab {
+  --padding-bottom: 88px;
+}
+
+/* a phone on its side: too short to scroll past the floating button, so it gets the gutter instead */
+@media (orientation: landscape) and (max-height: 500px) {
+  ion-content.page {
+    --padding-top: 8px;
+    --padding-bottom: 8px;
+  }
+
+  ion-content.with-fab {
+    --page-gutter: 80px;
+  }
+}
+
+ion-header ion-fab-button {
+  margin-right: 8px;
+  padding: 2px;
+}
 
 /* ion-toast renders in shadow DOM; style it through its CSS variables */
 .toast-info {
@@ -46,9 +77,4 @@
   --border-style: solid;
   --border-width: 1px;
   --color: #fff;
-}
-
-.info-modal .alert-message {
-  max-height: 100%;
-  padding-bottom: 0;
 }

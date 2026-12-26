@@ -3,15 +3,15 @@
 ## Commands
 
 ```bash
-bun i                    # Install dependencies (bun is the package manager)
-bun run dev              # Start dev server (https://vite.local.dev:3000)
+bun i                    # Install dependencies (needs Bun 1.5 or newer)
+bun run dev              # Dev server on :3000 (PORT overrides), HTTPS when .cert has a certificate
 bun run build            # Type check + production build
-bun run build-only       # Production build without type checking
-bun run type-check       # Type check with vue-tsgo (TypeScript 7)
-bun run lint             # Biome lint
-bun run format           # Biome format (write)
-bun run check            # Biome lint + format + organize imports (write)
-bun run sync             # Ionic Capacitor sync (build + copy native)
+bun run bundle           # Production build without type checking
+bun run desktop          # One executable with the app inside: dist-desktop/song-number
+bun run check            # Type check, .vue files included
+bun run lint             # bun lint (type-aware)
+bun run format           # bun fmt (write)
+bun run sync             # Build + copy to the native project
 ```
 
 ## Project Structure
@@ -34,25 +34,18 @@ Each feature folder contains `components/` and `pages/`.
 
 ## Code Style
 
-### Formatting (Biome, `biome.json`)
+### Formatting and linting
 
-- No semicolons
-- Single quotes for strings
-- Tab width: 2 spaces
-- Print width: 140 characters
-- No trailing commas
-- Arrow function parens: avoid when single parameter
-- Closing bracket on same line as props (`bracketSameLine: true`)
-- Vue `<script>` and `<style>` contents indented (`html.formatter.indentScriptAndStyle`)
-- Imports are sorted by Biome, except `src/store/index.ts`, whose barrel export order is intentional (excluded via override)
-- In `.vue` files, unused variable/import and `useImportType` rules are off: Biome can't see template usage
+- `bun fmt`, configured by `[fmt]` in `bunfig.toml`: no semicolons, single quotes, 140 columns, no trailing commas, `x => x`, sorted imports
+- `bun lint`, configured by `.oxlintrc.json` and not `[lint]` in `bunfig.toml`: only that form lints the script of a `.vue` file
+- A promise must be awaited or marked `void`. Logger calls return nothing, so they need neither
 
 ### TypeScript
 
 - Strict mode enabled via `@vue/tsconfig`
 - Use `type` imports when only needed for types
 - Path alias: `@/*` resolves to `./src/*`
-- No explicit `any` enforcement (Biome `noExplicitAny: off`)
+- `any` is allowed
 - Define types/interfaces in `src/store/models.ts` for shared types
 - Use `Record<string, string>` for dynamic object types
 
@@ -79,17 +72,17 @@ Each feature folder contains `components/` and `pages/`.
 
 ### Naming Conventions
 
-- Components: PascalCase (`SongDigit.vue`, `SelectBookModal.vue`)
+- Components: PascalCase (`SongNumber.vue`, `SelectBookModal.vue`)
 - Stores: kebab-case with `.store.ts` suffix (`song-number.store.ts`)
 - Variables/functions: camelCase
 - Constants: UPPER_SNAKE_CASE (e.g., `APPLICATION_ID`, `STORAGE_ID_DIGITS`)
-- Enums: PascalCase (`ChromeCastState`, `LogLevel`)
+- Enums: PascalCase (`MessageType`, `LogLevel`)
 - Route names: lowercase (`main`, `books`, `config`, `info`)
 
 ### Error Handling
 
 - Try/catch for async operations (e.g., Capacitor APIs)
-- Silent failures acceptable for non-critical features (e.g., cert loading in vite.config.ts)
+- Silent failures acceptable for non-critical features
 - Use `useLoggerStore()` for structured logging with levels: `info`, `warn`, `error`, `debug`
 - Log levels persisted via `STORAGE_ID_DEBUG`
 - Toast notifications for user-facing messages via logger store
@@ -100,6 +93,8 @@ Each feature folder contains `components/` and `pages/`.
 - Global styles in `src/theme.css` (Ionic CSS imports + overrides)
 - Shadow-DOM Ionic components (e.g. `ion-toast`) ignore global selectors for their internals: style them via their CSS variables (`--background`, ...) or `::part()`. Scoped ones (e.g. `ion-alert`) accept plain selectors
 - Component-scoped styles preferred
+- A tab's `ion-content` has the class `page` (`theme.css`): a centred column on wide screens. Add `with-fab` when the page has a floating button
+- Main and Info end in `src/layout/components/PresentBar.vue`: what is on the TV, and the connect / show / stop button. `onTv` in `song-number.store.ts` is what the receiver last reported, never what was sent
 - Use Ionic CSS utilities when possible (e.g., `ion-padding`, `ion-padding-start`)
 
 ### i18n
@@ -114,27 +109,33 @@ Each feature folder contains `components/` and `pages/`.
 
 - This is an Ionic Vue + Capacitor mobile app for Chromecast song number display
 - HTTPS required for local dev (certs in `.cert/`)
-- Chromecast integration via custom `cordova-chromecast` package
+- Chromecast integration via our own Capacitor plugin in `plugins/cast` (workspace package `cast-plugin`): Java on Android, Google's sender script on the web. No build step: the app bundles its TypeScript, `cap sync` picks up `plugins/cast/android`
 - Chromecast app ID: `20CAA3A2`, namespace: `urn:x-cast:ro.biserica2.cast.songnumber`
-- PWA is currently **disabled**: `VitePWA` is commented out in `vite.config.ts` until the library updates
+- There is no service worker: the PWA setup went with Vite
 - Target platforms: Android, iOS, Web
 - Uses `@ionic/pwa-elements` for web-based modals/toasts
-- Global `window.chrome.cast` declarations for Chromecast sender API
-- TypeScript 7 (no JS compiler API) is type-checked with `vue-tsgo`. Don't add `vue-tsc`, or any tool needing the TS 6 API (e.g. typescript-eslint), without a `@typescript/typescript6` alias
-- `vite.config.ts` marks `@ionic/core/components` side-effect free (`build.rolldownOptions.treeshake.moduleSideEffects`). Without it, Ionic 9's `exports` map hides the nested `sideEffects: false` and every Ionic component gets bundled (~1.1 MB instead of ~0.8 MB)
+- Type checking is `bun check` with `@vue/content-mapper` for `.vue` files. The mapper is in `tsconfig.vue.json` because type-aware `bun lint` refuses a `tsconfig.json` that names one
+- `scripts/build.ts` builds with `Bun.build`, `scripts/server.ts` serves. Both need the plugins `alias`, then `bun-plugin-vue3`: the build passes them itself, the dev server reads them from `bunfig.toml`
+- Environment values: write `process.env.PUBLIC_X` literally. Bun inlines only that form, and `import.meta.env` is undefined in a production build
 - Books are compared by content with `isSameBook` (persisted/re-imported copies are different objects); reorderable lists use `objectKey()` for `v-for` keys since collection names may repeat
-- There is no test runner; the unused Vitest/jsdom setup was removed. `bun test` is the lightest option if tests are added
-- `vite.config.ts` reads `.cert/key.pem` and `.cert/cert.pem` if they exist and otherwise falls back to HTTP. HMR is hard-wired to `wss://vite.local.dev:3000`
-- The README says the app ID is in `src/providers/chromecast.ts`. That path is stale: the ID is `APPLICATION_ID` in `src/store/crome-cast.store.ts`
+- There are no tests yet; `plan.md` has what to start with
+- `bun run desktop` serves the app on 127.0.0.1:32142 and opens the browser. The port is part of the origin that saved books belong to, so don't change it
+- `plan.md` holds the agreed next steps
+- `android/` is gitignored and generated, so anything native that must last belongs in `plugins/cast`: code, permissions, dependencies. It is on the Capacitor 9 template (min SDK 26, compile and target SDK 37, AGP 9.4, Gradle 9.8; the CLI needs Node 24+)
+- Target SDK 37 blocks the local network on Android 17, and with it Chromecast discovery, until the user allows `ACCESS_LOCAL_NETWORK`. The plugin asks on the first tap on connect
+- The plugin is Java, not Kotlin: the Cast SDK is compiled with a newer Kotlin than the one inside AGP can read
+- Release builds are minified by R8: test casting in a release build after changing the plugin or upgrading Capacitor
 - Native builds: `bun run sync`, then `bunx cap open android` (or `ios`). Android version is set in `android/app/build.gradle`; regenerate icons/splash with `bun run assets`
 
 ## Architecture
 
 - **Bootstrapping** — `src/main.ts` defines the router, i18n and Pinia inline (there is no `router/` folder). Every page is a child of `LayoutPage.vue`; unknown paths redirect to `/main`.
-- **Stores import each other through the `@/store` barrel.** `src/store/index.ts` re-exports in a deliberate order (models → ref → script → logger → camera → song-books → song-number → chromecast → form). Adding a store means adding it there, and keeping in mind that barrel order matters for circular imports.
+- **Stores import each other through the `@/store` barrel.** `src/store/index.ts` re-exports in a deliberate order (models → ref → image → logger → camera → song-books → song-number → chromecast → form). Adding a store means adding it there, and keeping in mind that barrel order matters for circular imports.
 - **Persistence** — `storageRef(key, initial, map?)` in `src/store/ref.ts` is a `ref` backed by Capacitor Preferences (JSON-serialized). It starts at `initial`, loads asynchronously, and only begins writing back (deep watch) _after_ the first load. Code that reads a `storageRef` right at startup may see the initial value. Storage keys are `STORAGE_ID_*` constants prefixed `song-number-settings-`.
-- **Chromecast flow** — `crome-cast.store.ts` (the filename really is misspelled) loads the Google Cast sender script, initializes it on `__onGCastApiAvailable` (web) or `deviceready` (native via `cordova-chromecast`), and exposes `state` / `open` / `close` / `send` / `message`. `ChromeCastState` values are bit flags (`DISABLED=0, INITIALIZED=1, AVAILABLE=3, CONNECTED=7`), so check them with bitmasks the way `song-number.store.ts` does. `song-number.store.ts` sits on top of it: it owns the digits, book, notes and info, and sends messages whose `type` comes from its `MessageType` enum (`READ=0, SONG=1, INFO=2, CLEAR=3`).
-- **Receiver** — `receiver/index.html` is the standalone Cast receiver page, hosted separately and registered under the app ID. It switches on the same numeric `type` values, so changing the message protocol means editing `MessageType` in `song-number.store.ts` **and** the receiver together.
-- **Song book catalog** — `song-books.store.ts` fetches remote JSON from a user-configurable endpoint. It defaults to `VITE_DOWNLOADS` in `.env`, which points at this repo's `downloads/` folder on GitHub raw. The layout is `languages.json` → `index/<lang>/collections.json` → the collection files listed in `paths`. `downloads/` is data served from `master`, not app code. The default cover comes from `public/json/cover.json`.
+- **Chromecast flow** — `crome-cast.store.ts` (the filename really is misspelled) wraps `Cast` from `cast-plugin` and exposes `state` / `open` / `close` / `send` / `message`. `state` is `disabled`, `available`, `connecting`, `connected` or `suspended`, and only ever comes from the Cast SDK. `song-number.store.ts` sits on top of it: it owns the digits, book, notes and info, sends messages whose `type` comes from its `MessageType` enum (`READ=0, SONG=1, INFO=2, CLEAR=3`), and asks the TV what it shows (`READ`) after every connect
+- **Message size** — a Cast channel takes 64 KB per message. Above that a Sony TV closes the whole connection instead of refusing the message (measured: 64,511 bytes arrive, 67,583 don't). `fitCover` in `src/store/image.ts` shrinks the cover until the whole message is under 60 KB. In a browser Google's script stops at 32 KB, which `passScriptLimit` in `plugins/cast/src/web.ts` works around
+- **Covers are slow** — from a browser one can take seconds to arrive, a song without it a fraction of a second. So `presentNumber` sends the song first and then again with its cover, and leaves out `book` when the TV already shows it: the receiver then keeps the title and cover it has. A new receiver page must keep doing that
+- **Receiver** — `receiver/index.html` is the standalone Cast receiver page. A push to `master` that changes it goes live at https://fl0r14n.github.io/song-number/ (`.github/workflows/receiver.yml`), the URL registered under the app ID. It switches on the same numeric `type` values, so changing the message protocol means editing `MessageType` in `song-number.store.ts` **and** the receiver together.
+- **Song book catalog** — `song-books.store.ts` fetches remote JSON from a user-configurable endpoint. It defaults to `PUBLIC_DOWNLOADS` in `.env`, which points at this repo's `downloads/` folder on GitHub raw. The layout is `languages.json` → `index/<lang>/collections.json` → the collection files listed in `paths`. `downloads/` is data served from `master`, not app code. The default cover comes from `public/json/cover.json`.
 - **Forms** — `src/store/form.ts` provides `useForm` plus validation rules (`requiredRule`, `minLengthRule`), which toggle Ionic's `ion-valid`, `ion-invalid` and `ion-touched` classes.
 - **Logging** — `useLoggerStore` shows toasts instead of writing to the console. `info` always shows; `warn`, `error` and `debug` only show at or above the persisted log level.

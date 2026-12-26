@@ -9,7 +9,7 @@
   "license": "GNUv2",
   "repository": {
     "type": "git",
-    "url": "git@github.com:Fl0r14n/v-song-number.git"
+    "url": "git@github.com:Fl0r14n/song-number.git"
   },
   "keywords": [
     "vue",
@@ -17,46 +17,50 @@
     "google cast",
     "ionic framework"
   ],
+  "workspaces": [
+    "plugins/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "vue-tsgo --build && vite build",
-    "build-only": "vite build",
-    "type-check": "vue-tsgo --build",
-    "lint": "biome lint .",
-    "format": "biome format --write .",
-    "check": "biome check --write .",
+    "dev": "bun --hot scripts/server.ts",
+    "build": "bun run check && bun run bundle",
+    "bundle": "NODE_ENV=production bun scripts/build.ts",
+    "desktop": "NODE_ENV=production bun scripts/build.ts --desktop",
+    "check": "bun check --no-script -p tsconfig.vue.json --runExternalCode",
+    "lint": "bun lint --no-script",
+    "format": "bun fmt",
     "assets": "bunx @capacitor/assets generate",
     "android": "cap add android",
-    "sync": "vite build && cap sync"
+    "sync": "bun run bundle && cap sync"
   },
   "dependencies": {
-    "@capacitor/android": "8.5.2",
-    "@capacitor/app": "^8.1.1",
-    "@capacitor/camera": "^8.2.4",
-    "@capacitor/core": "^8.5.2",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/keyboard": "^8.0.5",
-    "@capacitor/preferences": "^8.0.1",
-    "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.3",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/camera": "^9.0.2",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/status-bar": "^9.0.3",
     "@ionic/pwa-elements": "^3.4.0",
-    "@ionic/vue": "^9.0.5",
-    "@ionic/vue-router": "^9.0.5",
-    "ionicons": "^8.1.0",
-    "pinia": "^4.0.3",
-    "vue": "^3.5.43",
-    "vue-i18n": "^11.4.12",
-    "vue-router": "^5.3.1"
+    "@ionic/vue": "^9.1.2",
+    "@ionic/vue-router": "^9.1.2",
+    "cast-plugin": "workspace:*",
+    "ionicons": "^8.1.1",
+    "pinia": "^4.1.1",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.6.0",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.14",
-    "@capacitor/cli": "^8.5.2",
-    "@types/node": "^26.6.3",
-    "@vitejs/plugin-vue": "^6.0.9",
+    "@capacitor/cli": "^9.2.1",
+    "@types/bun": "^1.5.0",
+    "@vue/content-mapper": "4.0.0-alpha.19",
     "@vue/tsconfig": "^0.9.1",
-    "cordova-chromecast": "git+https://github.com/funxtionatics/cordova-plugin-chromecast.git",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.1",
-    "vue-tsgo": "^0.3.0"
+    "bun-plugin-vue3": "^1.1.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "bun": ">=1.5.0"
   }
 }

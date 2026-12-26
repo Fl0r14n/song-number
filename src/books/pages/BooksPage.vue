@@ -13,7 +13,13 @@
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
-    <ion-content :fullscreen="true" class="ion-padding">
+    <ion-content :fullscreen="true" class="page with-fab">
+      <div v-if="!collections.length" class="empty">
+        <ion-icon :icon="libraryOutline" aria-hidden="true" />
+        <h2>{{ t('pages.books.empty') }}</h2>
+        <p>{{ t('pages.books.emptyHint') }}</p>
+        <ion-button @click="importCollection()">{{ t('pages.books.import') }}</ion-button>
+      </div>
       <ion-item-group v-for="collection in collections" :key="objectKey(collection)">
         <ion-item-sliding ref="slidersRef">
           <ion-item>
@@ -61,6 +67,7 @@
 <script setup lang="ts">
   import {
     alertController,
+    IonButton,
     IonButtons,
     IonContent,
     IonFab,
@@ -82,12 +89,13 @@
     type ItemReorderEventDetail,
     modalController
   } from '@ionic/vue'
-  import { add, create, list, reorderFourOutline, trash } from 'ionicons/icons'
+  import { add, create, libraryOutline, list, reorderFourOutline, trash } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { ref } from 'vue'
   import { useI18n } from 'vue-i18n'
   import BookModal from '@/books/components/BookModal.vue'
   import CollectionModal from '@/books/components/CollectionModal.vue'
+  import ImportModal from '@/config/components/ImportModal.vue'
   import { type Book, type BookCollection, isSameBook, objectKey, useSongBooksStore, useSongNumberStore } from '@/store'
 
   const { t } = useI18n()
@@ -115,6 +123,12 @@
       addToCollection(data, label)
       book.value = data
     }
+  }
+  const importCollection = async () => {
+    const modal = await modalController.create({
+      component: ImportModal
+    })
+    await modal.present()
   }
   const reorderCollections = async () => {
     const modal = await modalController.create({
@@ -180,3 +194,14 @@
     for (const v of slidersRef.value) (v as any).$el.close()
   }
 </script>
+<style scoped>
+  .empty {
+    padding: 48px 16px;
+    text-align: center;
+  }
+
+  .empty ion-icon {
+    font-size: 4rem;
+    opacity: 0.4;
+  }
+</style>

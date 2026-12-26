@@ -1,11 +1,12 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "./tsconfig.app.json"
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "include": ["env.d.ts", "capacitor.config.ts", "plugins/*/src/**/*.ts", "scripts/**/*.ts", "src/**/*.ts", "src/**/*.vue"],
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["bun"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "bun-plugin-vue3": ["./scripts/bun-plugin-vue3.d.ts"]
     }
-  ]
+  }
 }

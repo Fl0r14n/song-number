@@ -49,7 +49,7 @@ export const useCameraStore = defineStore('CameraStore', () => {
       const img = await Camera.getPhoto(cameraOptions(source))
       return `data:image/jpeg;base64,${img.base64String}`
     } catch (err: any) {
-      await error(err.message)
+      error(err.message)
       return undefined
     }
   }
