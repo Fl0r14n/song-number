@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'bun:test'
+import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { createPinia, setActivePinia } from 'pinia'
 import { listeners, preferences, sent, settle } from './fakes'
 
@@ -21,9 +21,28 @@ beforeEach(() => {
   sent.length = 0
 })
 
+afterEach(async () => {
+  listeners.state({ state: 'available' })
+  await settle()
+})
+
 test('asks the TV what it shows after every connect', async () => {
   await connect()
   expect(sent).toEqual([{ type: 0 }])
+})
+
+test('asks until the page on the TV listens, and only then counts as connected', async () => {
+  const store = await connect()
+  expect([store.connected, store.connecting]).toEqual([false, true])
+  await Bun.sleep(1100)
+  expect(sent).toEqual([{ type: 0 }, { type: 0 }])
+  fromTv({ type: 3 })
+  expect([store.connected, store.connecting]).toEqual([true, false])
+  await Bun.sleep(1100)
+  expect(sent.length).toBe(2)
+  listeners.state({ state: 'suspended' })
+  await settle()
+  expect([store.connected, store.connecting]).toEqual([false, true])
 })
 
 test('sends the number first, then again with the cover', async () => {

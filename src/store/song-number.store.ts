@@ -7,6 +7,9 @@ const STORAGE_ID_NOTES = 'song-number-settings-notes'
 const STORAGE_ID_BOOK = 'song-number-settings-book'
 const STORAGE_ID_INFO = 'song-number-settings-info'
 
+const ASK_EVERY = 1000
+const ASK_TIMES = 15
+
 enum MessageType {
   READ,
   SONG,
@@ -33,10 +36,12 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const chromeCastStore = useChromeCastStore()
   const { send, close, open } = chromeCastStore
   const { message, state } = storeToRefs(chromeCastStore)
-  const connected = computed(() => state.value === 'connected')
-  // on the way to a connection, or back to one that dropped
-  const connecting = computed(() => state.value === 'connecting' || state.value === 'suspended')
   const onTv = ref<OnTv>()
+  const isAskedEnough = ref(false)
+  // the session starts before the page on the TV listens, and what is sent until then is lost without an error
+  const connected = computed(() => state.value === 'connected' && (!!onTv.value || isAskedEnough.value))
+  // on the way to a connection, or back to one that dropped
+  const connecting = computed(() => !connected.value && ['connecting', 'connected', 'suspended'].includes(state.value))
   watch(
     message,
     data => {
@@ -105,7 +110,7 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const clear = () => show({ type: MessageType.CLEAR })
   const cast = () => {
     if (state.value === 'available') return open()
-    return connected.value ? send({ type: MessageType.LEAVE }).then(close) : close()
+    return state.value === 'connected' ? send({ type: MessageType.LEAVE }).then(close) : close()
   }
   const readPresented = () => send({ type: MessageType.READ })
   const presentInfo = () => show({ type: MessageType.INFO, message: info.value })
@@ -130,8 +135,22 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   }
   const isNumberShown = computed(() => isBookOnTv.value && onTv.value?.number === number.value && onTv.value.notes === notes.value)
   const isInfoShown = computed(() => onTv.value?.type === MessageType.INFO && onTv.value.info === info.value)
-  watch(connected, isOn => {
-    if (isOn) void readPresented()
+  watch(state, (now, _, onCleanup) => {
+    isAskedEnough.value = false
+    if (now !== 'connected') return
+    let asked = 0
+    const ask = () => {
+      if (onTv.value || asked === ASK_TIMES) {
+        isAskedEnough.value = true
+        clearInterval(timer)
+        return
+      }
+      asked++
+      void readPresented()
+    }
+    const timer = setInterval(ask, ASK_EVERY)
+    onCleanup(() => clearInterval(timer))
+    ask()
   })
   return {
     connected,
