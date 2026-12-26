@@ -104,7 +104,7 @@ Taken over from oidcraft:
 - Shadow-DOM Ionic components (e.g. `ion-toast`) ignore global selectors for their internals: style them via their CSS variables (`--background`, ...) or `::part()`. Scoped ones (e.g. `ion-alert`) accept plain selectors
 - Component-scoped styles preferred
 - A tab's `ion-content` has the class `page` (`theme.css`): a centred column on wide screens. Add `with-fab` when the page has a floating button
-- Main and Info end in `src/layout/components/PresentBar.vue`: what is on the TV, and the connect / show / stop button. `onTv` in `song-number.store.ts` is what the receiver last reported, never what was sent
+- Main and Info end in `src/layout/components/PresentBar.vue`: what is on the TV with an x that clears it, and one round button for the selected song: show it, or stop it when it is the one on the TV. `onTv` in `song-number.store.ts` is what the receiver last reported, never what was sent
 - Use Ionic CSS utilities when possible (e.g., `ion-padding`, `ion-padding-start`)
 
 ### i18n

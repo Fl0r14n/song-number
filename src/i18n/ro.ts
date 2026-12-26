@@ -12,6 +12,7 @@ export const ro = {
       connected: 'Conectat la TV',
       show: 'Arată',
       stop: 'Oprește',
+      clear: 'Golește ecranul TV',
       onTv: 'Pe TV: {value}',
       empty: 'Nimic pe TV'
     },

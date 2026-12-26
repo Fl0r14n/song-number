@@ -12,6 +12,7 @@ export const en = {
       connected: 'Connected to TV',
       show: 'Show',
       stop: 'Stop',
+      clear: 'Clear the TV',
       onTv: 'On TV: {value}',
       empty: 'Nothing on the TV'
     },

@@ -13,11 +13,14 @@
           <small v-if="tvNotes">{{ tvNotes }}</small>
         </span>
       </button>
-      <ion-fab-button v-if="presenting" class="stop" color="danger" :aria-label="t('pages.cast.stop')" @click="clear()">
+      <ion-button v-if="presenting" class="clear" fill="clear" color="medium" :aria-label="t('pages.cast.clear')" @click="clear()">
+        <ion-icon slot="icon-only" :icon="close" />
+      </ion-button>
+      <ion-fab-button v-if="shown" class="main" color="danger" :aria-label="t('pages.cast.stop')" @click="clear()">
         <ion-icon :icon="square" />
       </ion-fab-button>
       <ion-fab-button
-        v-if="!onlyStop"
+        v-else
         class="main"
         color="success"
         :disabled="!connected || disabled"
@@ -29,22 +32,20 @@
   </ion-footer>
 </template>
 <script setup lang="ts">
-  import { IonFabButton, IonFooter, IonIcon } from '@ionic/vue'
-  import { play, square, tvOutline } from 'ionicons/icons'
+  import { IonButton, IonFabButton, IonFooter, IonIcon } from '@ionic/vue'
+  import { close, play, square, tvOutline } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type OnTv, useSongNumberStore } from '@/store'
 
   // shown: the TV already displays exactly what this page would send
-  const props = defineProps<{ shown: boolean; disabled?: boolean }>()
+  defineProps<{ shown: boolean; disabled?: boolean }>()
   const emit = defineEmits<{ present: [] }>()
   const { t } = useI18n()
   const songNumberStore = useSongNumberStore()
   const { cast, clear, readPresented } = songNumberStore
   const { castButton, connected, connecting, onTv, presenting } = storeToRefs(songNumberStore)
-
-  const onlyStop = computed(() => props.shown || (presenting.value && props.disabled))
 
   const song = (tv: OnTv) => [tv.number, tv.title].filter(Boolean).join(' · ')
   const tvText = computed(() => {
@@ -65,7 +66,7 @@
   .bar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 4px;
     max-width: 720px;
     margin: 0 auto;
     padding: 8px 16px;
@@ -73,7 +74,6 @@
 
   .tv {
     display: flex;
-    flex: 1;
     align-items: center;
     gap: 8px;
     min-width: 0;
@@ -102,10 +102,14 @@
     white-space: nowrap;
   }
 
-  .stop,
+  .clear {
+    flex: none;
+  }
+
   .main {
     flex: none;
     margin: 0;
+    margin-inline-start: auto;
   }
 
   @media (orientation: landscape) and (max-height: 500px) {
@@ -113,7 +117,6 @@
       padding: 4px 16px;
     }
 
-    .stop,
     .main {
       width: 48px;
       height: 48px;
