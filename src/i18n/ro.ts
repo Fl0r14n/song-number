@@ -1,8 +1,8 @@
 export const ro = {
   pages: {
     tabs: {
-      song: 'Cântare',
-      message: 'Mesaj',
+      songs: 'Cântări',
+      announcements: 'Anunțuri',
       books: 'Cărți',
       settings: 'Setări'
     },
@@ -16,7 +16,6 @@ export const ro = {
       empty: 'Nimic pe TV'
     },
     main: {
-      title: 'Prezintă numărul cântării',
       book: 'Carte',
       notes: 'Notițe',
       digit: 'Cifra {value}',
@@ -28,14 +27,12 @@ export const ro = {
       onTv: 'Pe TV'
     },
     info: {
-      title: 'Prezintă informații generale',
-      textArea: 'Informații generale'
+      textArea: 'Textul de afișat pe TV'
     },
     books: {
       empty: 'Nu ai încă nicio carte',
       emptyHint: 'Importă o colecție gata făcută sau adaugă propria carte cu butonul +.',
       import: 'Importă o colecție',
-      title: 'Cărți',
       options: 'Opțiuni pentru {value}',
       reorder: 'Reordonează cărțile',
       done: 'Gata',
@@ -48,7 +45,6 @@ export const ro = {
       collection: 'Colecție'
     },
     config: {
-      title: 'Setări',
       debug: 'Mod depanare',
       digits: 'Numărul de cifre',
       collections: 'Locație colectii cărți'

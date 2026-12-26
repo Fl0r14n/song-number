@@ -4,7 +4,7 @@
       <ion-toolbar>
         <ion-title>
           <ion-icon :icon="musicalNotes" />
-          {{ t('pages.main.title') }}
+          {{ t('pages.tabs.songs') }}
         </ion-title>
         <ion-buttons slot="primary">
           <ion-fab-button :disabled="castButton.disabled" :color="castButton.color" @click="cast()">

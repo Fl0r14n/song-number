@@ -1,8 +1,8 @@
 export const en = {
   pages: {
     tabs: {
-      song: 'Song',
-      message: 'Message',
+      songs: 'Songs',
+      announcements: 'Announcements',
       books: 'Books',
       settings: 'Settings'
     },
@@ -16,7 +16,6 @@ export const en = {
       empty: 'Nothing on the TV'
     },
     main: {
-      title: 'Display Song Number',
       book: 'Book',
       notes: 'Notes',
       digit: 'Digit {value}',
@@ -28,14 +27,12 @@ export const en = {
       onTv: 'On the TV'
     },
     info: {
-      title: 'Broadcast information',
-      textArea: 'General Information'
+      textArea: 'Text to show on the TV'
     },
     books: {
       empty: 'No books yet',
       emptyHint: 'Import a ready-made collection, or add your own book with the + button.',
       import: 'Import a collection',
-      title: 'Books',
       options: 'Options for {value}',
       reorder: 'Reorder books',
       done: 'Done',
@@ -47,7 +44,6 @@ export const en = {
       removeBook: 'Remove {value}?'
     },
     config: {
-      title: 'Settings',
       debug: 'Debug',
       digits: 'Digits',
       collections: 'Remote book collections endpoint'

@@ -4,7 +4,7 @@
       <ion-toolbar>
         <ion-title>
           <ion-icon :icon="list" />
-          {{ t('pages.books.title') }}
+          {{ t('pages.tabs.books') }}
         </ion-title>
         <ion-buttons slot="primary">
           <ion-fab-button color="primary" @click="reorderCollections()">

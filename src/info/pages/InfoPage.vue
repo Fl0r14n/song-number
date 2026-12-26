@@ -4,7 +4,7 @@
       <ion-toolbar>
         <ion-title>
           <ion-icon :icon="informationCircle" />
-          {{ t('pages.info.title') }}
+          {{ t('pages.tabs.announcements') }}
         </ion-title>
         <ion-buttons slot="primary">
           <ion-fab-button :disabled="castButton.disabled" :color="castButton.color" @click="cast()">

@@ -4,14 +4,14 @@
       <ion-toolbar>
         <ion-title>
           <ion-icon :icon="settings" />
-          {{ t('pages.config.title') }}
+          {{ t('pages.tabs.settings') }}
         </ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content :fullscreen="true" class="page with-fab">
       <ion-item-group>
         <ion-item-divider>
-          <ion-label>{{ t('pages.config.title') }}</ion-label>
+          <ion-label>{{ t('pages.tabs.settings') }}</ion-label>
         </ion-item-divider>
         <ion-item>
           <ion-toggle v-model="debug">{{ t('pages.config.debug') }}</ion-toggle>

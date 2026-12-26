@@ -5,11 +5,11 @@
       <ion-tab-bar slot="bottom">
         <ion-tab-button tab="main" href="/main">
           <ion-icon :icon="home" aria-hidden="true" />
-          <ion-label>{{ t('pages.tabs.song') }}</ion-label>
+          <ion-label>{{ t('pages.tabs.songs') }}</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="info" href="/info">
           <ion-icon :icon="informationCircle" aria-hidden="true" />
-          <ion-label>{{ t('pages.tabs.message') }}</ion-label>
+          <ion-label>{{ t('pages.tabs.announcements') }}</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="books" href="/books">
           <ion-icon :icon="list" aria-hidden="true" />
