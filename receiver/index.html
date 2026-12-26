@@ -13,30 +13,29 @@
       font-weight: bold;
     }
 
-    /* some TVs cut off the edges */
     .content {
-      box-sizing: border-box;
       width: 100vw;
       height: 100vh;
-      padding: 5vh 5vw;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
     }
 
+    /* people know a book by its cover, also from the back row on a small monitor: a square one is as high as a 16:9 screen */
     .cover {
       flex: none;
-      max-width: 34vw;
-      max-height: 86vh;
-      margin-right: 4vw;
-      border-radius: 1vh;
+      width: 56vw;
+      height: 100vh;
+      object-fit: contain;
     }
 
+    /* some TVs cut off the edges */
     .text {
       flex: 1;
       min-width: 0;
       max-height: 90vh;
+      padding: 0 3vw;
       overflow-wrap: break-word;
       line-height: 1.15;
     }
@@ -60,6 +59,24 @@
 
     .info {
       white-space: pre-line;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .content {
+        flex-direction: column;
+      }
+
+      .cover {
+        width: 100vw;
+        height: 56vh;
+      }
+
+      .text {
+        flex: none;
+        box-sizing: border-box;
+        width: 100vw;
+        max-height: 42vh;
+      }
     }
 
     .text > :empty,
@@ -107,13 +124,18 @@
   }
 
   // the largest text that fits: each one shrinks from its largest size to its smallest, in vh
-  const SIZES = { info: [20, 5], number: [58, 20], title: [9, 5], notes: [9, 5] }
+  const SIZES = { info: [20, 5], number: [58, 12], title: [8, 4], notes: [9, 5] }
   const fit = () => {
     const text = element('text')
+    const number = element('number')
+    number.style.fontSize = `${SIZES.number[0]}vh`
+    // beside a cover the number runs out of width long before the rest does
+    const widest = SIZES.number[0] * Math.min(1, number.clientWidth / number.scrollWidth || 1)
     for (const share of [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.1, 0]) {
       for (const name of Object.keys(SIZES)) {
         const [largest, smallest] = SIZES[name]
-        element(name).style.fontSize = `${smallest + (largest - smallest) * share}vh`
+        const size = smallest + (largest - smallest) * share
+        element(name).style.fontSize = `${name === 'number' ? Math.min(size, widest) : size}vh`
       }
       const { width, height } = text.getBoundingClientRect()
       if (text.scrollWidth <= Math.ceil(width) && text.scrollHeight <= Math.ceil(height)) return
@@ -155,6 +177,7 @@
     const manager = cast.receiver.CastReceiverManager.getInstance()
     // a cover needs a moment before its width is known
     element('cover').onload = fit
+    window.onresize = fit
     element('cover').onerror = () => setCover()
 
     let closeTimer
