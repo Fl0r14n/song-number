@@ -19,6 +19,7 @@
       <ion-fab-button
         v-if="!onlyStop"
         class="main"
+        color="success"
         :disabled="!connected || disabled"
         :aria-label="t('pages.cast.show')"
         @click="emit('present')">
