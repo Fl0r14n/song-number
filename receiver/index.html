@@ -61,6 +61,7 @@
 <script type="text/javascript">
   const NAMESPACE = 'urn:x-cast:ro.biserica2.cast.songnumber'
   const CLOSE_AFTER = 60 * 60 * 1000
+  const LEAVE_WITHIN = 10 * 1000
   const READ = 0
   const SONG = 1
   const INFO = 2
@@ -109,8 +110,7 @@
 
   const processMessage = (senderId, data) => {
     if (data.type === LEAVE) {
-      // the last phone disconnects on purpose, so there is no one to wait for
-      if (window.castReceiverManager.getSenders().length < 2) window.close()
+      window.leftAt = Date.now()
       return
     }
     if (data.type === READ) {
@@ -132,6 +132,8 @@
     manager.onSenderConnected = event => console.log(`connected: ${event.data}`)
     manager.onSenderDisconnected = event => {
       console.log(`disconnected: ${event.data}`)
+      // the last phone disconnected on purpose. An Android phone has two connections, so only the last one to go counts
+      if (!manager.getSenders().length && Date.now() - window.leftAt < LEAVE_WITHIN) window.close()
       // a locked phone switches its Wi-Fi off within seconds, and the song has to stay without it
       clearTimeout(closeTimer)
       closeTimer = setTimeout(() => {

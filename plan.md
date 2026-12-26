@@ -1,6 +1,6 @@
 # Plan
 
-In order: each step makes the next one easier. iOS comes last, once the rest is done.
+In order: each step makes the next one easier. iOS is parked.
 
 ## 1. Test casting on real devices
 
@@ -14,13 +14,14 @@ Done when, on the Chromecast (2nd gen) and the Sony TV, from a phone:
 
 - [x] the receiver URL in the Cast Developer Console is https://fl0r14n.github.io/song-number/
 - [ ] with nobody connected the song stays for an hour, then the app on the TV closes
-- [ ] connect, show a song, show another one without stopping, stop
-- [ ] "Dosare Albastre" (Biserica 2 Timișoara), the largest cover, arrives
+- [x] connect, show a song, show another one without stopping, stop (Sony, release build)
+- [x] "Dosare Albastre" (Biserica 2 Timișoara), the largest cover, arrives (Sony, release build)
 - [x] the app follows along after Wi-Fi off and on, and an app restart
-- [ ] the same after a locked phone
+- [x] the same after a phone was locked for 6 minutes without Wi-Fi
 - [ ] disconnecting one of two phones keeps the song on the TV, disconnecting the last one closes the app there
 - [x] discovery works on a phone with Android 17, after allowing it and after first refusing it
-- [ ] the same in a release build
+- [x] the same in a release build
+- [ ] all of it on the Chromecast (2nd gen)
 
 ## 2. Sharper covers, only if needed
 
@@ -77,7 +78,9 @@ All collections, covers included, are one JSON value in Preferences, rewritten i
       (5.0.3 → 503) and set the `.debug` suffix, so `android/` can be recreated at any time.
 - [ ] Editing a `.vue` file reloads the page instead of swapping the component. That needs hot reload support in `bun-plugin-vue3`.
 
-## 8. iOS
+## 8. iOS, parked
+
+The App Store needs an Apple Developer account for 99 USD a year.
 
 - The Swift half of `plugins/cast`, plus the local network usage texts in `Info.plist`.
 - `cap add ios`, on a Mac with Xcode 27. Minimum iOS 16.
