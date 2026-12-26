@@ -5,8 +5,8 @@
         {{ t('pages.collectionModal.title') }}
       </ion-title>
       <ion-buttons slot="primary">
-        <ion-button color="primary" @click="dismiss()">
-          <ion-icon slot="icon-only" :icon="closeCircle" />
+        <ion-button :aria-label="t('pages.close')" @click="dismiss()">
+          <ion-icon slot="icon-only" :icon="close" />
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
@@ -51,7 +51,7 @@
     type ItemReorderEventDetail,
     modalController
   } from '@ionic/vue'
-  import { add, closeCircle, create, ellipsisVertical, trash } from 'ionicons/icons'
+  import { add, close, create, ellipsisVertical, trash } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
   import { useCollectionDialogs } from '@/books/collection-dialogs'

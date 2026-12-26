@@ -5,8 +5,8 @@
         {{ t('pages.importModal.title') }}
       </ion-title>
       <ion-buttons slot="primary">
-        <ion-button color="primary" @click="modalController.dismiss()">
-          <ion-icon slot="icon-only" :icon="closeCircle" />
+        <ion-button :aria-label="t('pages.close')" @click="modalController.dismiss()">
+          <ion-icon slot="icon-only" :icon="close" />
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
@@ -32,9 +32,10 @@
           <img :src="idx.thumb" alt="id-thumb" v-if="idx.thumb" />
         </ion-avatar>
       </ion-item>
-      <ion-button expand="block" color="primary" :disabled="!hasSelection" @click="importCollection()">{{
-        t('pages.importModal.submit')
-      }}</ion-button>
+      <ion-button expand="block" color="primary" :disabled="!hasSelection" @click="importCollection()">
+        <ion-icon slot="start" :icon="downloadOutline" />
+        {{ t('pages.importModal.submit') }}
+      </ion-button>
     </ion-list>
   </ion-content>
 </template>
@@ -57,7 +58,7 @@
     IonToolbar,
     modalController
   } from '@ionic/vue'
-  import { closeCircle } from 'ionicons/icons'
+  import { close, downloadOutline } from 'ionicons/icons'
   import { computed, onMounted, ref } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type BookResourceCollection, type Language, useSongBooksStore } from '@/store'

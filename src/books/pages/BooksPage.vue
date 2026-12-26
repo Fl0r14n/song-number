@@ -18,7 +18,10 @@
         <ion-icon :icon="libraryOutline" aria-hidden="true" />
         <h2>{{ t('pages.books.empty') }}</h2>
         <p>{{ t('pages.books.emptyHint') }}</p>
-        <ion-button @click="importCollection()">{{ t('pages.books.import') }}</ion-button>
+        <ion-button @click="importCollection()">
+          <ion-icon slot="start" :icon="downloadOutline" />
+          {{ t('pages.books.import') }}
+        </ion-button>
       </div>
       <ion-item-group v-for="collection in collections" :key="objectKey(collection)">
         <ion-item-divider>
@@ -89,7 +92,7 @@
     type ItemReorderEventDetail,
     modalController
   } from '@ionic/vue'
-  import { add, create, ellipsisVertical, libraryOutline, list, reorderFourOutline, trash } from 'ionicons/icons'
+  import { add, create, downloadOutline, ellipsisVertical, libraryOutline, list, reorderFourOutline, trash } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { ref } from 'vue'
   import { useI18n } from 'vue-i18n'
@@ -197,7 +200,7 @@
     text-align: center;
   }
 
-  .empty ion-icon {
+  .empty > ion-icon {
     font-size: 4rem;
     opacity: 0.4;
   }

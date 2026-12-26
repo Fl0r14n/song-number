@@ -5,8 +5,8 @@
         {{ editMode ? t('pages.bookModal.edit.title') : t('pages.bookModal.add.title') }}
       </ion-title>
       <ion-buttons slot="primary">
-        <ion-button color="primary" @click="dismiss()">
-          <ion-icon slot="icon-only" :icon="closeCircle" />
+        <ion-button :aria-label="t('pages.close')" @click="dismiss()">
+          <ion-icon slot="icon-only" :icon="close" />
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
@@ -80,7 +80,7 @@
     IonToolbar,
     modalController
   } from '@ionic/vue'
-  import { addOutline, camera, checkmarkOutline, closeCircle, image } from 'ionicons/icons'
+  import { addOutline, camera, checkmarkOutline, close, image } from 'ionicons/icons'
   import { computed, onMounted } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type Book, type BookCollection, minLengthRule, requiredRule, useCameraStore, useForm, useSongBooksStore } from '@/store'

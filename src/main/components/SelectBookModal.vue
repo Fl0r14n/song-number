@@ -5,8 +5,8 @@
         {{ t('pages.selectBookModal.title') }}
       </ion-title>
       <ion-buttons slot="primary">
-        <ion-button color="primary" @click="dismiss()">
-          <ion-icon slot="icon-only" :icon="closeCircle" />
+        <ion-button :aria-label="t('pages.close')" @click="dismiss()">
+          <ion-icon slot="icon-only" :icon="close" />
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
@@ -50,7 +50,7 @@
     IonToolbar,
     modalController
   } from '@ionic/vue'
-  import { closeCircle } from 'ionicons/icons'
+  import { close } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
   import { type Book, isSameBook, objectKey, useSongBooksStore } from '@/store'

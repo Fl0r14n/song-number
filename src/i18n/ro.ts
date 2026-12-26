@@ -1,5 +1,6 @@
 export const ro = {
   pages: {
+    close: 'Închide',
     tabs: {
       songs: 'Cântări',
       announcements: 'Anunțuri',

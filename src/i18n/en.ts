@@ -1,5 +1,6 @@
 export const en = {
   pages: {
+    close: 'Close',
     tabs: {
       songs: 'Songs',
       announcements: 'Announcements',
