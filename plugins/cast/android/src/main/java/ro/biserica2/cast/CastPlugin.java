@@ -21,6 +21,7 @@ import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.framework.CastContext;
+import com.google.android.gms.cast.framework.CastReasonCodes;
 import com.google.android.gms.cast.framework.CastSession;
 import com.google.android.gms.cast.framework.SessionManager;
 import com.google.android.gms.cast.framework.SessionManagerListener;
@@ -37,9 +38,9 @@ import com.google.android.gms.cast.framework.SessionManagerListener;
 public class CastPlugin extends Plugin {
 
     static final String LOCAL_NETWORK = "localNetwork";
-    // as long as the receiver page waits before it closes
     private static final long REJOIN_MILLIS = 60_000;
-    private static final long REJOIN_AT_START_MILLIS = 6_000;
+    // the Wi-Fi of a phone that was locked needs about 10 s
+    private static final long REJOIN_ON_OPEN_MILLIS = 20_000;
     private static final String ROUTE_ID = "routeId";
 
     private CastContext castContext;
@@ -49,11 +50,13 @@ public class CastPlugin extends Plugin {
     private MediaRouter router;
     private String routeId;
     private boolean waiting;
+    private boolean resumed = true;
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable giveUp = () -> {
         stopWaiting();
-        forgetRoute();
+        // behind the lock screen there is no Wi-Fi to find the TV with, so the next look at the app tries again
+        if (resumed) forgetRoute();
         setState("available");
     };
     private final MediaRouter.Callback rejoin = new MediaRouter.Callback() {
@@ -71,6 +74,7 @@ public class CastPlugin extends Plugin {
     private final SessionManagerListener<CastSession> listener = new SessionManagerListener<>() {
         @Override
         public void onSessionStarting(CastSession session) {
+            stopWaiting();
             setState("connecting");
         }
 
@@ -109,7 +113,8 @@ public class CastPlugin extends Plugin {
 
         @Override
         public void onSessionEnded(CastSession session, int error) {
-            if (routeId != null && !isRouteVisible()) {
+            boolean isClosedOnTv = castContext.getCastReasonCodeForCastStatusCode(error) == CastReasonCodes.RECEIVER_APP_NOT_RUNNING;
+            if (routeId != null && !isClosedOnTv) {
                 waitForRoute(REJOIN_MILLIS);
                 return;
             }
@@ -192,7 +197,7 @@ public class CastPlugin extends Plugin {
         onMainThread(call, () -> {
             forgetRoute();
             if (waiting) giveUp.run();
-            else if (castContext != null) castContext.getSessionManager().endCurrentSession(true);
+            else if (castContext != null) castContext.getSessionManager().endCurrentSession(false);
             call.resolve();
         });
     }
@@ -223,6 +228,18 @@ public class CastPlugin extends Plugin {
     }
 
     @Override
+    protected void handleOnResume() {
+        resumed = true;
+        if (routeId == null || castContext == null) return;
+        if (waiting || castContext.getSessionManager().getCurrentCastSession() == null) waitForRoute(REJOIN_ON_OPEN_MILLIS);
+    }
+
+    @Override
+    protected void handleOnPause() {
+        resumed = false;
+    }
+
+    @Override
     protected void handleOnDestroy() {
         stopWaiting();
         if (castContext != null) castContext.getSessionManager().removeSessionManagerListener(listener, CastSession.class);
@@ -232,14 +249,10 @@ public class CastPlugin extends Plugin {
         return new MediaRouteSelector.Builder().addControlCategory(CastMediaControlIntent.categoryForCast(appId)).build();
     }
 
-    private boolean isRouteVisible() {
-        return router.getRoutes().stream().anyMatch(route -> route.getId().equals(routeId));
-    }
-
     private void rejoinAfterRestart() {
         routeId = preferences().getString(ROUTE_ID, null);
         if (routeId == null) setState("available");
-        else waitForRoute(REJOIN_AT_START_MILLIS);
+        else waitForRoute(REJOIN_ON_OPEN_MILLIS);
     }
 
     /** A TV's route is described by the app it runs. Selecting it at any other time would start the receiver again */
@@ -259,6 +272,7 @@ public class CastPlugin extends Plugin {
     }
 
     private void waitForRoute(long millis) {
+        stopWaiting();
         waiting = true;
         setState("suspended");
         router.addCallback(selector(), rejoin, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY);

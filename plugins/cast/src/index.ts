@@ -15,7 +15,7 @@ export interface CastPlugin {
   initialize(options: { appId: string; namespace: string; receiverName: string }): Promise<void>
   /** shows the device picker. The outcome arrives as a state */
   requestSession(): Promise<void>
-  /** disconnects and closes the receiver on the TV */
+  /** disconnects. The receiver stays for the others that are connected, and has to close itself after the last one */
   endSession(): Promise<void>
   /** a JSON string. Rejects when it was not delivered */
   send(options: { message: string }): Promise<void>

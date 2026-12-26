@@ -27,7 +27,8 @@ public class CastOptionsProvider implements OptionsProvider {
     public CastOptions getCastOptions(Context context) {
         return new CastOptions.Builder()
             .setReceiverApplicationId(preferences(context).getString(APP_ID, ""))
-            .setStopReceiverApplicationWhenEndingSession(true)
+            // another phone may still be connected: the receiver closes itself after the last one
+            .setStopReceiverApplicationWhenEndingSession(false)
             // CastPlugin does that
             .setResumeSavedSession(false)
             .build();

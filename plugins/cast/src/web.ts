@@ -63,7 +63,7 @@ export class CastWeb extends WebPlugin implements CastPlugin {
   }
 
   async endSession() {
-    await new Promise<void>(resolve => (this.session ? this.session.stop(resolve, resolve) : resolve()))
+    await new Promise<void>(resolve => (this.session ? this.session.leave(resolve, resolve) : resolve()))
     this.detach()
   }
 

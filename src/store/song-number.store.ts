@@ -11,7 +11,8 @@ enum MessageType {
   READ,
   SONG,
   INFO,
-  CLEAR
+  CLEAR,
+  LEAVE
 }
 
 // what the receiver reports to be on the screen
@@ -116,7 +117,7 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const clear = () => show({ type: MessageType.CLEAR })
   const cast = () => {
     if (state.value === 'available') return open()
-    return close()
+    return connected.value ? send({ type: MessageType.LEAVE }).then(close) : close()
   }
   const readPresented = () => send({ type: MessageType.READ })
   const presentInfo = () => show({ type: MessageType.INFO, message: info.value })

@@ -60,11 +60,12 @@
 <script type="text/javascript" src="//www.gstatic.com/cast/sdk/libs/receiver/2.0.0/cast_receiver.js"></script>
 <script type="text/javascript">
   const NAMESPACE = 'urn:x-cast:ro.biserica2.cast.songnumber'
-  const CLOSE_AFTER = 60000
+  const CLOSE_AFTER = 60 * 60 * 1000
   const READ = 0
   const SONG = 1
   const INFO = 2
   const CLEAR = 3
+  const LEAVE = 4
 
   const element = name => document.getElementsByClassName(name)[0]
 
@@ -107,6 +108,11 @@
   }
 
   const processMessage = (senderId, data) => {
+    if (data.type === LEAVE) {
+      // the last phone disconnects on purpose, so there is no one to wait for
+      if (window.castReceiverManager.getSenders().length < 2) window.close()
+      return
+    }
     if (data.type === READ) {
       window.messageBus.send(senderId, Object.assign({ isFeedback: true }, presented()))
     } else if ([SONG, INFO, CLEAR].includes(data.type)) {
@@ -126,7 +132,7 @@
     manager.onSenderConnected = event => console.log(`connected: ${event.data}`)
     manager.onSenderDisconnected = event => {
       console.log(`disconnected: ${event.data}`)
-      // a phone that loses its Wi-Fi comes back: the song stays for a minute, counted from the last disconnect
+      // a locked phone switches its Wi-Fi off within seconds, and the song has to stay without it
       clearTimeout(closeTimer)
       closeTimer = setTimeout(() => {
         if (!manager.getSenders().length) window.close()

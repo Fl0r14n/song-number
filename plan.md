@@ -13,11 +13,12 @@ Android 17 (debug build) the number takes about 0.06 s and the largest cover 0.1
 Done when, on the Chromecast (2nd gen) and the Sony TV, from a phone:
 
 - [x] the receiver URL in the Cast Developer Console is https://fl0r14n.github.io/song-number/
-- [x] with nobody connected the song stays for a minute, then the app on the TV closes
+- [ ] with nobody connected the song stays for an hour, then the app on the TV closes
 - [ ] connect, show a song, show another one without stopping, stop
 - [ ] "Dosare Albastre" (Biserica 2 Timișoara), the largest cover, arrives
 - [x] the app follows along after Wi-Fi off and on, and an app restart
 - [ ] the same after a locked phone
+- [ ] disconnecting one of two phones keeps the song on the TV, disconnecting the last one closes the app there
 - [x] discovery works on a phone with Android 17, after allowing it and after first refusing it
 - [ ] the same in a release build
 
