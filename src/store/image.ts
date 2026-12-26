@@ -19,7 +19,7 @@ const encode = (canvas: HTMLCanvasElement, quality: number) => {
 }
 
 /** Makes a book's cover small enough to be cast. The receiver page is 720 px high, so the first size loses no detail */
-export const fitCover = async <T extends { book: { thumb?: string } }>(message: T): Promise<T> => {
+export const fitCover = async <T extends { book: { thumb?: string } }>(message: T) => {
   if (bytes(message) <= MAX_MESSAGE_BYTES) return message
   const withCover = (thumb?: string) => ({ ...message, book: { ...message.book, thumb } })
   const room = MAX_MESSAGE_BYTES - bytes(withCover(''))

@@ -40,6 +40,15 @@ Each feature folder contains `components/` and `pages/`.
 - `bun lint`, configured by `.oxlintrc.json` and not `[lint]` in `bunfig.toml`: only that form lints the script of a `.vue` file
 - A promise must be awaited or marked `void`. Logger calls return nothing, so they need neither
 
+### Conventions
+
+Taken over from oidcraft:
+
+- Arrow functions only, also in `receiver/index.html`. `bun lint` enforces it, except in that page
+- No commentary in code. One exception: a fact the code cannot state and a reader could violate, such as a limit, a constraint or a deliberate omission. Keep it short
+- No explicit return type where it can be inferred
+- No file extension on a relative import
+
 ### TypeScript
 
 - Strict mode enabled via `@vue/tsconfig`

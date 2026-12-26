@@ -4,15 +4,16 @@ In order: each step makes the next one easier. iOS comes last, once the rest is 
 
 ## 1. Test casting on real devices
 
-Built, but only tried with a stand-in for the Cast API in the browser, and up to the device picker on an Android 17 emulator:
+Works from a browser on the Sony TV: the number shows in about 0.03 s, the largest cover (44 KB) in 0.13 s. The Android plugin was only
+tried up to the device picker, on an Android 17 emulator:
 
 - our own plugin in `plugins/cast` instead of `cordova-chromecast`, and target SDK 37 with it
 - covers shrunk until the whole message is under 60 KB, the largest was 147 KB (the measured limits are in `AGENTS.md`)
 
 Done when, on the Chromecast (2nd gen) and the Sony TV, from a phone:
 
-- [ ] set the receiver URL to https://fl0r14n.github.io/song-number/ in the Cast Developer Console and publish it again: that page waits a
-      minute before it closes when the last phone is gone
+- [x] the receiver URL in the Cast Developer Console is https://fl0r14n.github.io/song-number/
+- [ ] with nobody connected the song stays for a minute, then the app on the TV closes
 - [ ] connect, show a song, show another one without stopping, stop
 - [ ] "Dosare Albastre" (Biserica 2 Timișoara), the largest cover, arrives
 - [ ] the app follows along after Wi-Fi off and on, a locked phone, and an app restart

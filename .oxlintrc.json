@@ -6,6 +6,8 @@
     "eqeqeq": ["error", "always", { "null": "ignore" }],
     "no-var": "error",
     "prefer-const": "error",
+    "func-style": ["error", "expression"],
+    "prefer-arrow-callback": "error",
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true }],
     "typescript/consistent-type-imports": "error",
     "unicorn/prefer-node-protocol": "error",

@@ -154,7 +154,6 @@
     const { data } = await modal.onDidDismiss()
     closeItemSliders()
     if (data) {
-      // did the collection change?
       if (data.label === c.name) {
         delete data.label
         editInCollection(b, data)

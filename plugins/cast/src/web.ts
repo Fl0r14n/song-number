@@ -22,12 +22,9 @@ const passScriptLimit = (message: string, send: (placeholder: string) => void) =
   const connection = (window as any).PresentationConnection.prototype
   const browserSend = connection.send
   const placeholder = 'large message'
-  connection.send = function (data: string) {
-    return browserSend.call(
-      this,
-      data.replace(JSON.stringify(placeholder), () => message)
-    )
-  }
+  connection.send = new Proxy(browserSend, {
+    apply: (target, self, [data]) => Reflect.apply(target, self, [data.replace(JSON.stringify(placeholder), () => message)])
+  })
   try {
     send(placeholder)
   } finally {
@@ -66,7 +63,6 @@ export class CastWeb extends WebPlugin implements CastPlugin {
   }
 
   async endSession() {
-    // whatever the answer, this session is over for us
     await new Promise<void>(resolve => (this.session ? this.session.stop(resolve, resolve) : resolve()))
     this.detach()
   }

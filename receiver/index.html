@@ -59,157 +59,83 @@
 </div>
 <script type="text/javascript" src="//www.gstatic.com/cast/sdk/libs/receiver/2.0.0/cast_receiver.js"></script>
 <script type="text/javascript">
-  window.onload = function () {
-    var namespace = 'urn:x-cast:ro.biserica2.cast.songnumber';
+  const NAMESPACE = 'urn:x-cast:ro.biserica2.cast.songnumber'
+  const CLOSE_AFTER = 60000
+  const READ = 0
+  const SONG = 1
+  const INFO = 2
+  const CLEAR = 3
 
-    cast.receiver.logger.setLevelValue(0);
-    window.castReceiverManager = cast.receiver.CastReceiverManager.getInstance();
-    console.log('Starting Receiver Manager');
+  const element = name => document.getElementsByClassName(name)[0]
 
-    // handler for the 'ready' event
-    castReceiverManager.onReady = function (event) {
-      console.log('Received Ready event: ' + JSON.stringify(event.data));
-      window.castReceiverManager.setApplicationState("Application status is ready...");
-    };
+  const setText = values => {
+    for (const name of Object.keys(values)) element(name).innerHTML = values[name] || ''
+  }
 
-    // handler for 'senderconnected' event
-    castReceiverManager.onSenderConnected = function (event) {
-      console.log('Received Sender Connected event: ' + event.data);
-      console.log(window.castReceiverManager.getSender(event.data).userAgent);
-    };
+  const setCover = thumb => {
+    element('content').style = thumb ? `background: #000000 url("${thumb}") center / contain no-repeat` : ''
+  }
 
-    // handler for 'senderdisconnected' event
-    castReceiverManager.onSenderDisconnected = function (event) {
-      console.log('Received Sender Disconnected event: ' + event.data);
-      // a phone that loses its Wi-Fi for a moment comes back: don't clear the screen right away
-      setTimeout(function () {
-        if (window.castReceiverManager.getSenders().length == 0) {
-          window.close();
+  const presented = () => {
+    switch (Number(element('type').innerHTML)) {
+      case SONG:
+        return {
+          type: SONG,
+          number: element('number').innerHTML,
+          book: {
+            title: element('title').innerHTML,
+            description: element('subtitle').innerHTML,
+            thumb: element('content').style.background
+          },
+          notes: element('notes').innerHTML
         }
-      }, 60000);
-    };
-
-    // handler for 'systemvolumechanged' event
-    castReceiverManager.onSystemVolumeChanged = function (event) {
-      console.log('Received System Volume Changed event: ' + event.data['level'] + ' ' + event.data['muted']);
-    };
-
-    // create a CastMessageBus to handle messages for a custom namespace
-    window.messageBus = window.castReceiverManager.getCastMessageBus(namespace, cast.receiver.CastMessageBus.MessageType.JSON);
-
-    // handler for the CastMessageBus message event
-    window.messageBus.onMessage = function (event) {
-      console.log('Message [' + event.senderId + ']: ' + event.data);
-      processMessage(event.senderId, event.data);
-    };
-
-    // initialize the CastReceiverManager with an application status message
-    window.castReceiverManager.start({statusText: "Application is starting"});
-    console.log('Receiver Manager started');
-  };
-
-  function processMessage(senderId, data) {
-    var type = document.getElementsByClassName('type')[0];
-    var info = document.getElementsByClassName('info')[0];
-    var number = document.getElementsByClassName('number')[0];
-    var image = document.getElementsByClassName('content')[0];
-    var title = document.getElementsByClassName('title')[0];
-    var subtitle = document.getElementsByClassName('subtitle')[0];
-    var notes = document.getElementsByClassName('notes')[0];
-
-    switch (data.type) {
-      case 0: {
-        // read presented information
-        switch (type.innerHTML) {
-          case '1': {
-            var response = {
-              isFeedback: true,
-              type: 1,
-              number: number.innerHTML,
-              book: {
-                title: title.innerHTML,
-                description: subtitle.innerHTML,
-                thumb: image.style.background
-              },
-              notes: notes.innerHTML
-            };
-            // send feedback
-            window.messageBus.send(senderId, response);
-            break;
-          }
-          case '2': {
-            var response = {
-              isFeedback: true,
-              type: 2,
-              message: info.innerHTML
-            };
-            // send feedback
-            window.messageBus.send(senderId, response);
-            break;
-          }
-          default: {
-            response = {
-              isFeedback: true,
-              type: 3
-            };
-            // send feedback
-            window.messageBus.send(senderId, response);
-            break;
-          }
-        }
-        break;
-      }
-      case 1: {
-        // present song
-        type.innerHTML = 1;
-        number.innerHTML = data.number ? data.number : '';
-        notes.innerHTML = data.notes ? data.notes : '';
-        var book = data.book;
-        if (book) {
-          title.innerHTML = book.title ? book.title : '';
-          subtitle.innerHTML = book.description ? book.description : '';
-          if (book.thumb) {
-            image.style.background = book.thumb ? 'url("' + book.thumb + '") no-repeat' : '';
-            image.style.backgroundSize = 'contain';
-            image.style.backgroundPosition = 'center';
-            image.style.backgroundColor = '#000000';
-          } else {
-            image.style = '';
-          }
-        }
-        info.innerHTML = '';
-        // send feedback
-        window.messageBus.broadcast(data);
-        break;
-      }
-      case 2: {
-        // present song
-        type.innerHTML = 2;
-        info.innerHTML = data.message ? data.message : '';
-        number.innerHTML = '';
-        notes.innerHTML = '';
-        image.style = '';
-        title.innerHTML = '';
-        subtitle.innerHTML = '';
-        // send feedback
-        window.messageBus.broadcast(data);
-        break;
-      }
-      case 3: {
-        // clear screen
-        type.innerHTML = 3;
-        info.innerHTML = '';
-        number.innerHTML = '';
-        notes.innerHTML = '';
-        image.style = '';
-        title.innerHTML = '';
-        subtitle.innerHTML = '';
-        // send feedback
-        window.messageBus.broadcast(data);
-        break;
-      }
+      case INFO:
+        return { type: INFO, message: element('info').innerHTML }
+      default:
+        return { type: CLEAR }
     }
-    window.castReceiverManager.setApplicationState(data);
+  }
+
+  const present = data => {
+    element('type').innerHTML = data.type
+    setText({ number: data.number, notes: data.notes, info: data.message })
+    // a song without a book keeps the title and cover that are already on the screen
+    if (data.type === SONG && !data.book) return
+    const book = data.book || {}
+    setText({ title: book.title, subtitle: book.description })
+    setCover(book.thumb)
+  }
+
+  const processMessage = (senderId, data) => {
+    if (data.type === READ) {
+      window.messageBus.send(senderId, Object.assign({ isFeedback: true }, presented()))
+    } else if ([SONG, INFO, CLEAR].includes(data.type)) {
+      present(data)
+      window.messageBus.broadcast(data)
+    }
+    window.castReceiverManager.setApplicationState(data)
+  }
+
+  window.onload = () => {
+    cast.receiver.logger.setLevelValue(0)
+    const manager = cast.receiver.CastReceiverManager.getInstance()
+    window.castReceiverManager = manager
+
+    let closeTimer
+    manager.onReady = () => manager.setApplicationState('Application status is ready...')
+    manager.onSenderConnected = event => console.log(`connected: ${event.data}`)
+    manager.onSenderDisconnected = event => {
+      console.log(`disconnected: ${event.data}`)
+      // a phone that loses its Wi-Fi comes back: the song stays for a minute, counted from the last disconnect
+      clearTimeout(closeTimer)
+      closeTimer = setTimeout(() => {
+        if (!manager.getSenders().length) window.close()
+      }, CLOSE_AFTER)
+    }
+
+    window.messageBus = manager.getCastMessageBus(NAMESPACE, cast.receiver.CastMessageBus.MessageType.JSON)
+    window.messageBus.onMessage = event => processMessage(event.senderId, event.data)
+    manager.start({ statusText: 'Application is starting' })
   }
 </script>
 </body>
