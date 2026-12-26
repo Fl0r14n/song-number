@@ -27,16 +27,18 @@
     "desktop": "NODE_ENV=production bun scripts/build.ts --desktop",
     "check": "bun check --no-script -p tsconfig.vue.json --runExternalCode",
     "lint": "bun lint --no-script",
+    "test": "bun run bundle && bun test",
     "format": "bun fmt",
     "assets": "bunx @capacitor/assets generate",
-    "android": "cap add android",
-    "sync": "bun run bundle && cap sync"
+    "android": "cap add android && bun scripts/android.ts",
+    "sync": "bun run bundle && cap sync && bun scripts/android.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
     "@capacitor/camera": "^9.0.2",
     "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/preferences": "^9.0.3",

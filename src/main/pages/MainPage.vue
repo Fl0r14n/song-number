@@ -68,20 +68,17 @@
   const songNumberStore = useSongNumberStore()
   const { cast, presentNumber } = songNumberStore
   const { book, notes, castButton, digits, isNumberShown } = storeToRefs(songNumberStore)
-  const { collections } = storeToRefs(useSongBooksStore())
+  const { collections, isLoaded } = storeToRefs(useSongBooksStore())
 
   const openSelectBookModal = async () => {
     // nothing to choose from yet: the Books page offers the import
-    if (!collections.value.length) {
+    if (isLoaded.value && !collections.value.length) {
       router.push({ name: 'books' })
       return
     }
     const modal = await modalController.create({
       component: SelectBookModal,
-      componentProps: {
-        collections: collections.value,
-        book: book.value
-      }
+      componentProps: { book: book.value }
     })
     await modal.present()
     const { data } = await modal.onDidDismiss()

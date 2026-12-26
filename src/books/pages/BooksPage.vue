@@ -14,7 +14,7 @@
       </ion-toolbar>
     </ion-header>
     <ion-content :fullscreen="true" class="page with-fab">
-      <div v-if="!collections.length" class="empty">
+      <div v-if="isLoaded && !collections.length" class="empty">
         <ion-icon :icon="libraryOutline" aria-hidden="true" />
         <h2>{{ t('pages.books.empty') }}</h2>
         <p>{{ t('pages.books.emptyHint') }}</p>
@@ -103,7 +103,7 @@
   const { book } = storeToRefs(songNumberStore)
   const songBooksStore = useSongBooksStore()
   const { addBook: addToCollection, deleteBook: delFromCollection, editBook: editInCollection } = songBooksStore
-  const { collections } = storeToRefs(songBooksStore)
+  const { collections, isLoaded } = storeToRefs(songBooksStore)
   const slidersRef = ref<(typeof IonItemSliding)[]>([])
 
   const addBook = async () => {

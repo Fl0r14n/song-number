@@ -51,14 +51,13 @@
     modalController
   } from '@ionic/vue'
   import { closeCircle } from 'ionicons/icons'
+  import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
-  import { type Book, type BookCollection, isSameBook, objectKey } from '@/store'
+  import { type Book, isSameBook, objectKey, useSongBooksStore } from '@/store'
 
   const { t } = useI18n()
-  defineProps<{
-    collections: BookCollection[]
-    book: Book
-  }>()
+  const { collections } = storeToRefs(useSongBooksStore())
+  defineProps<{ book: Book }>()
 
   const dismiss = () => modalController.dismiss()
   const selectBook = (item: Book) => modalController.dismiss(item)

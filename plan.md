@@ -18,7 +18,7 @@ Done when, on the Chromecast (2nd gen) and the Sony TV, from a phone:
 - [x] "Dosare Albastre" (Biserica 2 Timișoara), the largest cover, arrives (Sony, release build)
 - [x] the app follows along after Wi-Fi off and on, and an app restart
 - [x] the same after a phone was locked for 6 minutes without Wi-Fi
-- [ ] disconnecting one of two phones keeps the song on the TV, disconnecting the last one closes the app there
+- [x] disconnecting one of two phones keeps the song on the TV, disconnecting the last one closes the app there
 - [x] discovery works on a phone with Android 17, after allowing it and after first refusing it
 - [x] the same in a release build
 - [ ] all of it on the Chromecast (2nd gen)

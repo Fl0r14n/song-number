@@ -1,6 +1,6 @@
 import { defineStore, storeToRefs } from 'pinia'
 import { computed, ref, watch } from 'vue'
-import { type Book, type Digit, fitCover, storageRef, useChromeCastStore } from '@/store'
+import { type Book, type Digit, fitCover, storageRef, toSongNumber, useChromeCastStore } from '@/store'
 
 const STORAGE_ID_DIGITS = 'song-number-settings-digits'
 const STORAGE_ID_NOTES = 'song-number-settings-notes'
@@ -92,19 +92,7 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
       digits.value = value
     }
   })
-  const number = computed(() => {
-    let result = ''
-    let leadingZeros = true
-    for (const digit of digits.value) {
-      if (digit.val !== 0) {
-        leadingZeros = false
-        result += digit.val
-      } else if (!leadingZeros) {
-        result += digit.val
-      }
-    }
-    return result
-  })
+  const number = computed(() => toSongNumber(digits.value))
   const info = storageRef(STORAGE_ID_INFO, '')
   const notes = storageRef(STORAGE_ID_NOTES, '')
   const book = storageRef<Book>(STORAGE_ID_BOOK, {})

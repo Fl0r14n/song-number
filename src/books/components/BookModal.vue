@@ -16,10 +16,10 @@
       <ion-card>
         <img :src="form.thumb" alt="book-thumb" v-if="form.thumb" />
         <ion-fab vertical="top" horizontal="end">
-          <ion-fab-button @click="takePicture()" class="ion-margin-bottom" :disabled="!hasCameraPermission">
+          <ion-fab-button @click="setCover(takePicture)" class="ion-margin-bottom">
             <ion-icon :icon="camera" />
           </ion-fab-button>
-          <ion-fab-button @click="selectPicture()" :disabled="!hasPhotosPermission">
+          <ion-fab-button @click="setCover(choosePicture)">
             <ion-icon :icon="image" />
           </ion-fab-button>
         </ion-fab>
@@ -62,7 +62,6 @@
   </ion-content>
 </template>
 <script lang="ts" setup>
-  import { CameraSource } from '@capacitor/camera'
   import {
     IonButton,
     IonButtons,
@@ -81,7 +80,6 @@
     modalController
   } from '@ionic/vue'
   import { camera, closeCircle, image } from 'ionicons/icons'
-  import { storeToRefs } from 'pinia'
   import { computed, onMounted } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type Book, type BookCollection, minLengthRule, requiredRule, useCameraStore, useForm, useSongBooksStore } from '@/store'
@@ -97,23 +95,13 @@
   })
   const { t } = useI18n()
   const { defaultCover } = useSongBooksStore()
-  const cameraStore = useCameraStore()
-  const { getPicture, askPermission } = cameraStore
-  const { hasPhotosPermission, hasCameraPermission } = storeToRefs(cameraStore)
+  const { takePicture, choosePicture } = useCameraStore()
   const { dismiss } = modalController
   const editMode = computed(() => !!props.book?.title)
   const labels = computed(() => props.collections?.map(v => v.name).sort() || [])
-  const takePicture = async () => {
-    const picture = await getPicture(CameraSource.Camera)
-    if (picture) {
-      form.value.thumb = picture
-    }
-  }
-  const selectPicture = async () => {
-    const picture = await getPicture(CameraSource.Photos)
-    if (picture) {
-      form.value.thumb = picture
-    }
+  const setCover = async (getPicture: () => Promise<string | undefined>) => {
+    const picture = await getPicture()
+    if (picture) form.value.thumb = picture
   }
   const submit = () => dismiss(form.value)
 
@@ -122,7 +110,6 @@
       const cover = await defaultCover()
       form.value.thumb = cover?.thumb
     }
-    await askPermission()
   })
 </script>
 <style scoped>

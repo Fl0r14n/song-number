@@ -18,15 +18,23 @@ const encode = (canvas: HTMLCanvasElement, quality: number) => {
   return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality)
 }
 
+const load = async (src: string) => {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  return image
+}
+
+/** A photo as a cover of the size the catalog uses */
+export const toCover = async (src: string) => encode(draw(await load(src), 600), 0.8)
+
 /** Makes a book's cover small enough to be cast. The receiver page is 720 px high, so the first size loses no detail */
 export const fitCover = async <T extends { book: { thumb?: string } }>(message: T) => {
   if (bytes(message) <= MAX_MESSAGE_BYTES) return message
   const withCover = (thumb?: string) => ({ ...message, book: { ...message.book, thumb } })
   const room = MAX_MESSAGE_BYTES - bytes(withCover(''))
   try {
-    const image = new Image()
-    image.src = message.book.thumb || ''
-    await image.decode()
+    const image = await load(message.book.thumb || '')
     for (const maxSide of [720, 480, 320]) {
       const canvas = draw(image, maxSide)
       for (const quality of [0.8, 0.6]) {

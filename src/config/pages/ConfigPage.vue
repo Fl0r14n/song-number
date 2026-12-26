@@ -77,7 +77,7 @@
       component: ImportModal
     })
     await modal.present()
-    await modal.onDidDismiss()
-    router.push({ name: 'books' })
+    const { data: isImported } = await modal.onDidDismiss()
+    if (isImported) router.push({ name: 'books' })
   }
 </script>

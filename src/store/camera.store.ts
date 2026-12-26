@@ -1,72 +1,30 @@
-import {
-  Camera,
-  type CameraPermissionType,
-  CameraResultType,
-  CameraSource,
-  type ImageOptions,
-  type PermissionStatus
-} from '@capacitor/camera'
+import { Camera, type MediaResult, MediaTypeSelection } from '@capacitor/camera'
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { toCover } from '@/store/image'
 import { useLoggerStore } from '@/store/logger.store'
 
-const width = 600
-const height = 600
-
-const cameraOptions = (source: CameraSource): ImageOptions => ({
-  quality: 50,
-  allowEditing: true,
-  source,
-  resultType: CameraResultType.Base64,
-  correctOrientation: true,
-  width,
-  height
-})
+const photo = { quality: 80, targetWidth: 1200, targetHeight: 1200, correctOrientation: true, editable: 'in-app' } as const
 
 export const useCameraStore = defineStore('CameraStore', () => {
   const { error } = useLoggerStore()
-  const permissionStatus = ref<PermissionStatus>()
-  const hasCameraPermission = computed(() => permissionStatus.value?.camera === 'granted')
-  const hasPhotosPermission = computed(() => permissionStatus.value?.photos === 'granted')
-  const askPermission = async (source?: CameraSource) => {
-    const permissions: CameraPermissionType[] = []
-    if (!source) {
-      if (!hasCameraPermission.value) permissions.push('camera')
-      if (!hasPhotosPermission.value) permissions.push('photos')
-    } else if (source === CameraSource.Camera && !hasCameraPermission.value) {
-      permissions.push('camera')
-    } else if (source === CameraSource.Photos && !hasPhotosPermission.value) {
-      permissions.push('photos')
-    }
+  const getCover = async (getPhoto: () => Promise<MediaResult | undefined>) => {
     try {
-      permissionStatus.value = await Camera.requestPermissions({ permissions })
-    } catch {
-      /* empty */
-    }
-  }
-  const getPicture = async (source: CameraSource) => {
-    try {
-      const img = await Camera.getPhoto(cameraOptions(source))
-      return `data:image/jpeg;base64,${img.base64String}`
+      const { webPath } = (await getPhoto()) || {}
+      return webPath && (await toCover(webPath))
     } catch (err: any) {
+      // closing the camera or the gallery ends up here too
       error(err.message)
-      return undefined
     }
   }
-
-  watch(
-    permissionStatus,
-    async () => {
-      permissionStatus.value = await Camera.checkPermissions()
-    },
-    { immediate: true, once: true }
-  )
+  const takePicture = () => getCover(() => Camera.takePhoto(photo))
+  const choosePicture = () =>
+    getCover(async () => {
+      const { results } = await Camera.chooseFromGallery({ ...photo, mediaType: MediaTypeSelection.Photo })
+      return results[0]
+    })
 
   return {
-    getPicture,
-    askPermission,
-    permissionStatus,
-    hasCameraPermission,
-    hasPhotosPermission
+    takePicture,
+    choosePicture
   }
 })

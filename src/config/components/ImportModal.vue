@@ -16,7 +16,7 @@
       <ion-list-header>{{ t('pages.importModal.languageHeader') }}</ion-list-header>
       <ion-item>
         <ion-select v-model="language" :label="t('pages.importModal.language')">
-          <ion-select-option v-for="value in languages" :value="value" :key="value.code">{{ value.name }}</ion-select-option>
+          <ion-select-option v-for="value in catalog" :value="value" :key="value.code">{{ value.name }}</ion-select-option>
         </ion-select>
       </ion-item>
     </ion-list>
@@ -58,34 +58,26 @@
     modalController
   } from '@ionic/vue'
   import { closeCircle } from 'ionicons/icons'
-  import { storeToRefs } from 'pinia'
-  import { computed, onMounted, ref, watch } from 'vue'
+  import { computed, onMounted, ref } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type BookResourceCollection, type Language, useSongBooksStore } from '@/store'
 
   const { t } = useI18n()
-  const language = ref<Language>()
-  const languages = ref<Language[]>()
-  const index = ref<BookResourceCollection[]>()
+  type Catalog = Language & { collections: BookResourceCollection[] }
+  const language = ref<Catalog>()
+  const catalog = ref<Catalog[]>()
+  const index = computed(() => language.value?.collections)
   const hasSelection = computed(() => !!index.value?.find(idx => idx.selected))
-  const songBooksStore = useSongBooksStore()
-  const { getLanguages, getIndex, getCollections } = songBooksStore
-  const { collections } = storeToRefs(songBooksStore)
+  const { getCatalog, importCollections } = useSongBooksStore()
 
   onMounted(async () => {
-    languages.value = await getLanguages()
-  })
-
-  watch(language, async l => {
-    if (l?.code) {
-      index.value = await getIndex(l.code)
-    }
+    catalog.value = await getCatalog()
+    if (catalog.value.length === 1) language.value = catalog.value[0]
   })
 
   const importCollection = async () => {
     const paths = new Set(index.value?.filter(v => v.selected).flatMap(v => v.paths))
-    const cols = await getCollections([...paths])
-    collections.value = [...collections.value, ...cols]
-    await modalController.dismiss()
+    await importCollections([...paths])
+    await modalController.dismiss(true)
   }
 </script>

@@ -27,7 +27,6 @@ const server = Bun.serve({
   routes: {
     '/icon/*': serveFile,
     '/json/*': serveFile,
-    '/manifest.webmanifest': serveFile,
     '/*': index
   }
 })

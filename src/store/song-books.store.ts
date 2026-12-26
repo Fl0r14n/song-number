@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 import type { Book, BookCollection, BookResourceCollection, Language } from '@/store'
-import { isSameBook, storageRef, useLoggerStore } from '@/store'
+import { collectionsRef, isSameBook, mergeCollections, storageRef, useLoggerStore } from '@/store'
 
-const STORAGE_ID_COLLECTIONS = 'song-number-settings-collection'
 const STORAGE_ID_DOWNLOADS = 'song-number-settings-downloads'
 // inlined by Bun, which only recognises the literal expression: no destructuring
 const DOWNLOADS = process.env.PUBLIC_DOWNLOADS
@@ -10,7 +9,7 @@ const DOWNLOADS = process.env.PUBLIC_DOWNLOADS
 export const useSongBooksStore = defineStore('SongBooksStore', () => {
   const log = useLoggerStore()
   const endpoint = storageRef(STORAGE_ID_DOWNLOADS, DOWNLOADS)
-  const collections = storageRef<BookCollection[]>(STORAGE_ID_COLLECTIONS, [])
+  const { collections, isLoaded } = collectionsRef(err => log.error(err.message))
   const getJson = async <T>(url: string): Promise<T | undefined> => {
     try {
       const res = await fetch(url)
@@ -21,10 +20,18 @@ export const useSongBooksStore = defineStore('SongBooksStore', () => {
     }
   }
   const defaultCover = () => getJson<Book>('/json/cover.json')
-  const getLanguages = () => getJson<Language[]>(`${endpoint.value}/languages.json`)
+  // only the languages that have something to import
+  const getCatalog = async () => {
+    const languages = (await getJson<Language[]>(`${endpoint.value}/languages.json`)) || []
+    const catalog = await Promise.all(languages.map(async l => ({ ...l, collections: (await getIndex(l.code || '')) || [] })))
+    return catalog.filter(l => l.collections.length)
+  }
   const getIndex = (lang: string) => getJson<BookResourceCollection[]>(`${endpoint.value}/index/${lang}/collections.json`)
   const getCollections = (paths: string[]) =>
     Promise.all(paths.map(path => getJson<BookCollection[]>(`${endpoint.value}${path}`))).then(v => v.flatMap(c => c || []))
+  const importCollections = async (paths: string[]) => {
+    collections.value = mergeCollections(collections.value, await getCollections(paths))
+  }
   const addBook = (book: Book, collectionName: string) => {
     const collection = collections.value.find(c => c.name === collectionName)
     if (collection) {
@@ -47,10 +54,10 @@ export const useSongBooksStore = defineStore('SongBooksStore', () => {
 
   return {
     endpoint,
-    getLanguages,
-    getIndex,
-    getCollections,
+    getCatalog,
+    importCollections,
     collections,
+    isLoaded,
     defaultCover,
     addBook,
     deleteBook,

@@ -1,5 +1,6 @@
 export * from './models'
 export * from './ref'
+export * from './collections'
 export * from './key'
 export * from './image'
 export * from './logger.store'
