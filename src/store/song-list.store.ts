@@ -25,23 +25,19 @@ export const useSongListStore = defineStore('SongListStore', () => {
   const add = () => {
     if (canAdd.value) songs.value.push(current.value)
   }
+  const findBook = ({ title, description }: Song) =>
+    collections.value.flatMap(c => c.books || []).find(b => isSameBook({ title, description }, { ...b, description: b.description || '' }))
   const pick = (song: Song) => {
     const length = Math.max(digits.value.length, song.number.length)
     digits.value = song.number
       .padStart(length, '0')
       .split('')
       .map((val, pos) => ({ pos, val: Number(val) }))
-    const { title, description } = song
-    book.value = collections.value
-      .flatMap(c => c.books || [])
-      .find(b => isSameBook({ title, description }, { ...b, description: b.description || '' })) || {
-      title,
-      description
-    }
+    book.value = findBook(song) || { title: song.title, description: song.description }
     notes.value = song.notes
   }
   const remove = (song: Song) => (songs.value = songs.value.filter(s => s !== song))
   const clear = () => (songs.value = [])
 
-  return { songs, canAdd, isCurrent, isOnTv, add, pick, remove, clear }
+  return { songs, canAdd, isCurrent, isOnTv, findBook, add, pick, remove, clear }
 })

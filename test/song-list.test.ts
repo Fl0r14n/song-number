@@ -34,6 +34,8 @@ test('lines songs up and brings them back with book, cover and notes', async () 
   list.add()
   expect(list.songs.map(s => s.number)).toEqual(['45', '7'])
 
+  expect(list.songs.map(s => list.findBook(s)?.thumb)).toEqual(['data:cover', undefined])
+
   list.pick(list.songs[0])
   expect([song.number, song.digits.length, song.notes]).toEqual(['45', 3, 'Strofa 1'])
   expect(song.book).toEqual(glorie)

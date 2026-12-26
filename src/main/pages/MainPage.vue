@@ -30,7 +30,7 @@
             </ion-label>
           </ion-item>
           <ion-item>
-            <ion-input v-model="notes" :label="t('pages.main.notes')" label-placement="floating" />
+            <ion-input clear-input v-model="notes" :label="t('pages.main.notes')" label-placement="floating" />
           </ion-item>
         </div>
         <song-list class="songs" />

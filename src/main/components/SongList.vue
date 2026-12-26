@@ -7,6 +7,9 @@
       </ion-button>
     </header>
     <ion-item v-for="song in songs" :key="objectKey(song)" button :detail="false" :class="{ current: isCurrent(song) }" @click="pick(song)">
+      <ion-thumbnail slot="start">
+        <img v-if="findBook(song)?.thumb" :src="findBook(song)?.thumb" alt="" />
+      </ion-thumbnail>
       <ion-text slot="start" class="number">{{ song.number }}</ion-text>
       <ion-label>
         <h3>{{ song.title }}</h3>
@@ -29,7 +32,7 @@
   </section>
 </template>
 <script setup lang="ts">
-  import { alertController, IonButton, IonIcon, IonItem, IonLabel, IonText } from '@ionic/vue'
+  import { alertController, IonButton, IonIcon, IonItem, IonLabel, IonText, IonThumbnail } from '@ionic/vue'
   import { addOutline, close, tv } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { useI18n } from 'vue-i18n'
@@ -37,7 +40,7 @@
 
   const { t } = useI18n()
   const songListStore = useSongListStore()
-  const { isCurrent, isOnTv, add, pick, remove, clear } = songListStore
+  const { isCurrent, isOnTv, findBook, add, pick, remove, clear } = songListStore
   const { songs, canAdd } = storeToRefs(songListStore)
 
   const confirmClear = async () => {
@@ -69,8 +72,13 @@
     margin-inline-end: 16px;
   }
 
+  ion-thumbnail {
+    --size: 40px;
+    margin-inline-end: 12px;
+  }
+
   .number {
-    min-width: 2.5em;
+    min-width: 2em;
     margin-inline-end: 12px;
     font-size: 1.5rem;
     font-weight: 600;
