@@ -161,15 +161,37 @@
     fit()
   }
 
+  // nothing plays on this page, so a TV would start its screensaver over a song. A black screen may sleep
+  let awake = navigator.wakeLock ? 'may sleep' : 'unsupported'
+  let lock
+  let lastLock = Promise.resolve()
+  const updateLock = async () => {
+    const isNeeded = shown.type !== CLEAR
+    // the browser takes the lock away whenever something else covers the page
+    if (lock && (lock.released || !isNeeded)) {
+      await lock.release()
+      lock = undefined
+    }
+    if (isNeeded && !lock) lock = await navigator.wakeLock.request('screen')
+    awake = lock ? 'awake' : 'may sleep'
+  }
+  const stayAwake = () => {
+    if (!navigator.wakeLock) return
+    lastLock = lastLock.then(updateLock).catch(err => {
+      awake = err.name
+    })
+  }
+
   const processMessage = (senderId, data) => {
     if (data.type === READ) {
       // the app shows this in debug mode, because what a Chromecast makes of an odd monitor can't be seen otherwise
       const { innerWidth, innerHeight, devicePixelRatio } = window
-      window.messageBus.send(senderId, { ...presented(), screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}` })
+      window.messageBus.send(senderId, { ...presented(), screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}, ${awake}` })
     } else if (data.type === LEAVE) {
       leftAt = Date.now()
     } else if ([SONG, INFO, CLEAR].includes(data.type)) {
       present(data)
+      stayAwake()
       window.messageBus.broadcast(presented())
     }
   }
@@ -180,6 +202,9 @@
     // a cover needs a moment before its width is known
     element('cover').onload = fit
     window.onresize = fit
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') stayAwake()
+    })
     element('cover').onerror = () => setCover()
 
     let closeTimer

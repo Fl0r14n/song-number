@@ -30,10 +30,8 @@ Covers are about 600x600 and go out at that size, so there is nothing to gain to
 
 ## 3. After the release
 
-- [ ] `htmlToText` in `song-number.store.ts` undoes the HTML the old receiver page answered with. It can go once no TV has that page in its cache.
 - [ ] The English catalog is empty, so English isn't offered: add a collection.
-- [ ] Editing a `.vue` file reloads the page instead of swapping the component. That needs hot reload support in `bun-plugin-vue3`.
-- [ ] A Sony TV starts its screensaver over the song after a while.
+- [ ] A Sony TV starts its screensaver over the song after a while. The page now asks to stay awake. Check that it helps, on the TV and in the debug message (`awake`).
 
 ## 4. iOS, parked
 

@@ -4,7 +4,7 @@ const html = await Bun.file('receiver/index.html').text()
 const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ''
 
 /** Runs the page's own script against a fake TV with a clock of its own */
-const open = () => {
+const open = (wakeLock?: { request: (type: string) => Promise<unknown> }) => {
   const answers: any[] = []
   const timers = new Map<number, { at: number; run: () => void }>()
   let [now, id, senders] = [0, 0, 0]
@@ -12,7 +12,10 @@ const open = () => {
   const bus: any = { send: (_: string, data: any) => answers.push(data), broadcast: (data: any) => answers.push(data) }
   const manager: any = { getSenders: () => Array(senders), getCastMessageBus: () => bus, start: () => {} }
   const elements: Record<string, any> = {}
+  const listeners: Record<string, () => void> = {}
   const document = {
+    visibilityState: 'visible',
+    addEventListener: (name: string, run: () => void) => (listeners[name] = run),
     querySelector: (name: string) =>
       (elements[name] ??= {
         style: {},
@@ -33,19 +36,21 @@ const open = () => {
     return id
   }
   // oxlint-disable-next-line typescript/no-implied-eval
-  new Function('window', 'cast', 'document', 'setTimeout', 'clearTimeout', 'Date', script)(
+  new Function('window', 'cast', 'document', 'setTimeout', 'clearTimeout', 'Date', 'navigator', script)(
     window,
     { receiver },
     document,
     setTimer,
     (timer: number) => timers.delete(timer),
-    { now: () => now + 1e12 }
+    { now: () => now + 1e12 },
+    { wakeLock }
   )
   window.onload()
   return {
     answers,
     text: (name: string) => elements[name]?.textContent,
     closedAt: () => closed,
+    comeBack: () => listeners.visibilitychange(),
     send: (data: any) => bus.onMessage({ senderId: 'a', data }),
     connect: (count = 1) => (senders += count),
     disconnect: (count = 1) => {
@@ -108,7 +113,7 @@ test('a phone that comes back within the hour finds its song', () => {
     number: '45',
     notes: '',
     book: { title: 'Glorie', description: undefined, thumb: true },
-    screen: '1280x720 @1.5'
+    screen: '1280x720 @1.5, unsupported'
   })
 })
 
@@ -129,4 +134,37 @@ test('a message replaces the song, and clearing leaves nothing', () => {
   tv.send({ type: 3 })
   expect(tv.answers.at(-1)).toEqual({ type: 3 })
   expect(tv.text('.info')).toBe('')
+})
+
+test('keeps the TV awake while something is shown, and only then', async () => {
+  const locks: any[] = []
+  const tv = open({
+    request: async () => {
+      const lock = { released: false, release: async () => void (lock.released = true) }
+      locks.push(lock)
+      return lock
+    }
+  })
+  const state = async () => {
+    await Bun.sleep(1)
+    tv.send({ type: 0 })
+    return [locks.length, locks.filter(l => !l.released).length, tv.answers.at(-1).screen.split(', ')[1]]
+  }
+  expect(await state()).toEqual([0, 0, 'may sleep'])
+  tv.send({ type: 1, number: '1' })
+  tv.send({ type: 1, number: '2' })
+  expect(await state()).toEqual([1, 1, 'awake'])
+  locks[0].released = true
+  tv.comeBack()
+  expect(await state()).toEqual([2, 1, 'awake'])
+  tv.send({ type: 3 })
+  expect(await state()).toEqual([2, 0, 'may sleep'])
+})
+
+test('a TV that refuses to stay awake still shows the song', async () => {
+  const tv = open({ request: () => Promise.reject(new DOMException('no', 'NotAllowedError')) })
+  tv.send({ type: 1, number: '7' })
+  await Bun.sleep(1)
+  tv.send({ type: 0 })
+  expect([tv.text('.number'), tv.answers.at(-1).screen]).toEqual(['7', '1280x720 @1.5, NotAllowedError'])
 })
