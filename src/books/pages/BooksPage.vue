@@ -62,7 +62,7 @@
         </ion-reorder-group>
       </ion-item-group>
       <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-        <ion-fab-button @click="addBook()">
+        <ion-fab-button :aria-label="t('pages.books.add')" @click="openAddMenu()">
           <ion-icon :icon="add" />
         </ion-fab-button>
       </ion-fab>
@@ -99,7 +99,7 @@
   import { useCollectionDialogs } from '@/books/collection-dialogs'
   import BookModal from '@/books/components/BookModal.vue'
   import CollectionModal from '@/books/components/CollectionModal.vue'
-  import ImportModal from '@/config/components/ImportModal.vue'
+  import ImportModal from '@/books/components/ImportModal.vue'
   import { openMenu } from '@/layout/menu'
   import { type Book, type BookCollection, isSameBook, objectKey, useSongBooksStore, useSongNumberStore } from '@/store'
 
@@ -182,6 +182,11 @@
     })
     await confirm.present()
   }
+  const openAddMenu = () =>
+    openMenu(t('pages.books.add'), [
+      { text: t('pages.books.addBook'), icon: add, run: addBook },
+      { text: t('pages.books.import'), icon: downloadOutline, run: importCollection }
+    ])
   const openBookMenu = (b: Book, collection: BookCollection) =>
     openMenu(b.title || '', [
       { text: t('pages.books.edit'), icon: create, run: () => editBook(b, collection) },

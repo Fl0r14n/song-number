@@ -55,6 +55,12 @@ test('import a collection, pick a book, and find it again after a reload', async
   await until(`!document.querySelector('ion-modal ion-button[expand=block]').disabled`)
   await click('ion-button[expand=block]', `document.querySelector('ion-modal')`)
   await until(`!document.querySelector('ion-modal') && ${page}.querySelectorAll('ion-thumbnail').length > 0`)
+  await click('ion-fab ion-fab-button')
+  expect(await until(`document.querySelectorAll('ion-action-sheet:not(.overlay-hidden) button:not(.action-sheet-cancel)').length`)).toBe(2)
+  await view.evaluate(`document.querySelectorAll('ion-action-sheet button')[1].click()`)
+  await until(`document.querySelectorAll('ion-modal:not(.overlay-hidden) ion-checkbox').length > 3`)
+  await click('ion-header ion-button', `document.querySelector('ion-modal')`)
+  await until(`!document.querySelector('ion-modal')`)
   await Bun.sleep(300)
 
   await view.navigate(`${server.url.href}main`)

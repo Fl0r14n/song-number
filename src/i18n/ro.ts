@@ -34,6 +34,8 @@ export const ro = {
     books: {
       empty: 'Nu ai încă nicio carte',
       emptyHint: 'Importă o colecție gata făcută sau adaugă propria carte cu butonul +.',
+      add: 'Adaugă',
+      addBook: 'Adaugă o carte',
       import: 'Importă o colecție',
       options: 'Opțiuni pentru {value}',
       reorder: 'Reordonează cărțile',

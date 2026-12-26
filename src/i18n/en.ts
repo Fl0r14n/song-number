@@ -34,6 +34,8 @@ export const en = {
     books: {
       empty: 'No books yet',
       emptyHint: 'Import a ready-made collection, or add your own book with the + button.',
+      add: 'Add',
+      addBook: 'Add a book',
       import: 'Import a collection',
       options: 'Options for {value}',
       reorder: 'Reorder books',
