@@ -119,6 +119,7 @@ Taken over from oidcraft:
 
 - This is an Ionic Vue + Capacitor mobile app for Chromecast song number display
 - HTTPS required for local dev (certs in `.cert/`)
+- The accent colour is the phone's own on Android 12 and later: `plugins/theme` (workspace package `theme-plugin`) reads the wallpaper palette, `src/phone-colors.ts` sets Ionic's primary from it before the app mounts. Everywhere else the amber in `theme.css` stays. Green (connected) and red (stop) are fixed, because they mean something
 - Chromecast integration via our own Capacitor plugin in `plugins/cast` (workspace package `cast-plugin`): Java on Android, Google's sender script on the web. No build step: the app bundles its TypeScript, `cap sync` picks up `plugins/cast/android`
 - Chromecast app ID: `20CAA3A2`, namespace: `urn:x-cast:ro.biserica2.cast.songnumber`
 - There is no service worker: the PWA setup went with Vite

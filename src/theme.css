@@ -15,7 +15,7 @@
 @import '@ionic/vue/css/flex-utils.css';
 @import '@ionic/vue/css/display.css';
 
-/* one warm accent, darker on white so that it stays readable */
+/* the accent where the phone has none of its own, see phone-colors.ts. Darker on white so that it stays readable */
 :root {
   --ion-color-primary: #8a5a00;
   --ion-color-primary-rgb: 138, 90, 0;

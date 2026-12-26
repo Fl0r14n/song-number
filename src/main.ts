@@ -9,6 +9,7 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader'
 import { createPinia } from 'pinia'
 import { i18n } from '@/i18n'
 import LayoutPage from '@/layout/pages/LayoutPage.vue'
+import { usePhoneColors } from '@/phone-colors'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -61,6 +62,6 @@ const app = createApp(App)
   .use(i18n)
 
 void router.isReady().then(async () => {
-  await defineCustomElements(globalThis.window)
+  await Promise.all([defineCustomElements(globalThis.window), usePhoneColors()])
   app.mount('#app')
 })
