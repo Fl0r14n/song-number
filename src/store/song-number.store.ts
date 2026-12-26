@@ -29,9 +29,6 @@ export interface OnTv {
   info: string
 }
 
-// the receiver answers READ with the HTML of its page, so "&" comes back as "&amp;"
-const htmlToText = (html: string) => new DOMParser().parseFromString(html, 'text/html').body.textContent || ''
-
 export const useSongNumberStore = defineStore('SongNumberStore', () => {
   const chromeCastStore = useChromeCastStore()
   const { send, close, open } = chromeCastStore
@@ -49,17 +46,16 @@ export const useSongNumberStore = defineStore('SongNumberStore', () => {
         onTv.value = undefined
         return
       }
-      const text = (v?: string) => (data.isFeedback && v ? htmlToText(v) : v || '')
       // a song without a book leaves the one on the TV in place
       const last = data.type === MessageType.SONG && !data.book ? onTv.value : undefined
       onTv.value = {
         type: data.type,
-        number: text(data.number),
-        title: last?.title || text(data.book?.title),
-        description: last?.description || text(data.book?.description),
+        number: data.number || '',
+        title: last?.title || data.book?.title || '',
+        description: last?.description || data.book?.description || '',
         hasCover: last?.hasCover || !!data.book?.thumb,
-        notes: text(data.notes),
-        info: text(data.message)
+        notes: data.notes || '',
+        info: data.message || ''
       }
     },
     { flush: 'sync' }
