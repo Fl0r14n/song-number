@@ -7,9 +7,9 @@
           {{ t('pages.tabs.books') }}
         </ion-title>
         <ion-buttons slot="primary">
-          <ion-fab-button color="primary" @click="reorderCollections()">
-            <ion-icon :icon="reorderFourOutline" />
-          </ion-fab-button>
+          <ion-button :aria-label="t('pages.collectionModal.title')" @click="reorderCollections()">
+            <ion-icon slot="icon-only" :icon="reorderFourOutline" />
+          </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
