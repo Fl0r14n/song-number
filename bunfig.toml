@@ -2,9 +2,9 @@
 [install]
 linker = "hoisted"
 
-# The dev server (scripts/server.ts) reads its plugins from here; scripts/build.ts passes the same ones itself.
+# The dev server (scripts/server.ts) reads its plugins from here; scripts/build.ts passes alias and bun-plugin-vue3 itself.
 [serve.static]
-plugins = ["./scripts/alias.ts", "bun-plugin-vue3"]
+plugins = ["./scripts/alias.ts", "./scripts/vue-hot.ts"]
 env = "PUBLIC_*"
 
 [serve.static.define]

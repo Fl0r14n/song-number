@@ -127,7 +127,7 @@ Taken over from oidcraft:
 - Target platforms: Android, iOS, Web
 - Uses `@ionic/pwa-elements` for web-based modals/toasts
 - Type checking is `bun check` with `@vue/content-mapper` for `.vue` files. The mapper is in `tsconfig.vue.json` because type-aware `bun lint` refuses a `tsconfig.json` that names one
-- `scripts/build.ts` builds with `Bun.build`, `scripts/server.ts` serves. Both need the plugins `alias`, then `bun-plugin-vue3`: the build passes them itself, the dev server reads them from `bunfig.toml`
+- `scripts/build.ts` builds with `Bun.build`, `scripts/server.ts` serves. Both need the plugins `alias`, then `bun-plugin-vue3`: the build passes them itself. The dev server reads its own from `bunfig.toml`: `scripts/vue-hot.ts` wraps `bun-plugin-vue3` there, so that an edited component is swapped without reloading the page
 - Environment values: write `process.env.PUBLIC_X` literally. Bun inlines only that form, and `import.meta.env` is undefined in a production build
 - Books are compared by content with `isSameBook` (persisted/re-imported copies are different objects); reorderable lists use `objectKey()` for `v-for` keys since collection names may repeat
 - `bun run test` builds the app, then runs `test/`: the logic with fake plugins (`test/fakes.ts`), the TV page's script with a clock of its own, and one smoke test in Chrome. `BUN_CHROME_PATH` points to a Chrome that Bun doesn't find
