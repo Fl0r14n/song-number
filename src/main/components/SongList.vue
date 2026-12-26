@@ -2,7 +2,9 @@
   <section>
     <header v-if="songs.length">
       <h2>{{ t('pages.main.songs') }}</h2>
-      <ion-button fill="clear" size="small" @click="confirmClear()">{{ t('pages.main.clearSongs') }}</ion-button>
+      <ion-button class="clear" fill="clear" color="medium" size="small" :aria-label="t('pages.main.clearDialog')" @click="confirmClear()">
+        <ion-icon slot="icon-only" :icon="close" />
+      </ion-button>
     </header>
     <ion-item v-for="song in songs" :key="objectKey(song)" button :detail="false" :class="{ current: isCurrent(song) }" @click="pick(song)">
       <ion-text slot="start" class="number">{{ song.number }}</ion-text>
@@ -60,6 +62,11 @@
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
+  }
+
+  /* in line with the ones of the songs, which sit inside an item */
+  .clear {
+    margin-inline-end: 16px;
   }
 
   .number {

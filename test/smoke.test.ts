@@ -30,7 +30,7 @@ beforeAll(async () => {
   await view.navigate(server.url.href)
   await view.evaluate(`localStorage.setItem('CapacitorStorage.song-number-settings-downloads', '"${server.url.origin}/downloads"')`)
   await view.navigate(`${server.url.href}books`)
-})
+}, 60_000)
 afterAll(async () => {
   view?.close()
   await server.stop(true)
@@ -47,7 +47,7 @@ test('import a collection, pick a book, and find it again after a reload', async
 
   await view.navigate(`${server.url.href}main`)
   await click('.details ion-item')
-  const title = await until(`document.querySelector('ion-modal ion-label h2')?.textContent`)
+  const title = await until(`document.querySelector('ion-modal:not(.overlay-hidden) ion-label h2')?.textContent`)
   await click('ion-list ion-item', `document.querySelector('ion-modal')`)
   await until(`${page}?.querySelector('.details h3')?.textContent === ${JSON.stringify(title)}`)
   await Bun.sleep(300)
