@@ -4,7 +4,7 @@ import { version } from '../package.json'
 const FILE = 'android/app/build.gradle'
 
 const parts = version.split('.').map(Number)
-// 5.1.0 is 510, so a two-digit part would collide with another version
+// 6.0.0 is 600, so a two-digit part would collide with another version
 if (parts.length !== 3 || parts.some(part => !(part < 10))) throw new Error(`version ${version} has no Android version code`)
 
 const DEBUG = `        debug {

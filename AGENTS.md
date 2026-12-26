@@ -136,7 +136,7 @@ Taken over from oidcraft:
 - Target SDK 37 blocks the local network on Android 17, and with it Chromecast discovery, until the user allows `ACCESS_LOCAL_NETWORK`. The plugin asks on the first tap on connect
 - The plugin is Java, not Kotlin: the Cast SDK is compiled with a newer Kotlin than the one inside AGP can read
 - Release builds are minified by R8: test casting in a release build after changing the plugin or upgrading Capacitor
-- Native builds: `bun run sync`, then `bunx cap open android` (or `ios`). the Android version comes from `package.json` (5.1.0 is 510), `scripts/android.ts` writes it on every sync; regenerate icons/splash with `bun run assets`
+- Native builds: `bun run sync`, then `bunx cap open android` (or `ios`). the Android version comes from `package.json` (6.0.0 is 600), `scripts/android.ts` writes it on every sync; regenerate icons/splash with `bun run assets`
 
 ## Architecture
 
