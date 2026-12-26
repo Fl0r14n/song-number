@@ -54,6 +54,7 @@
             <ion-select-option v-for="(label, i) in labels" :key="i">{{ label }}</ion-select-option>
           </ion-select>
           <ion-button expand="block" color="primary" type="submit" :disabled="!valid">
+            <ion-icon slot="start" :icon="editMode ? checkmarkOutline : addOutline" />
             {{ editMode ? t('pages.bookModal.edit.submit') : t('pages.bookModal.add.submit') }}
           </ion-button>
         </ion-card-content>
@@ -79,7 +80,7 @@
     IonToolbar,
     modalController
   } from '@ionic/vue'
-  import { camera, closeCircle, image } from 'ionicons/icons'
+  import { addOutline, camera, checkmarkOutline, closeCircle, image } from 'ionicons/icons'
   import { computed, onMounted } from 'vue'
   import { useI18n } from 'vue-i18n'
   import { type Book, type BookCollection, minLengthRule, requiredRule, useCameraStore, useForm, useSongBooksStore } from '@/store'
