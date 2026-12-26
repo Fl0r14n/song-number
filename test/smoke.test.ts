@@ -1,4 +1,8 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test'
+import { existsSync } from 'node:fs'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 // the real app in Chrome (BUN_CHROME_PATH points to one Bun doesn't find), with the book catalog of this repo instead of GitHub
 const server = Bun.serve({
@@ -10,6 +14,7 @@ const server = Bun.serve({
   }
 })
 let view: Bun.WebView
+let profile: string
 
 const until = async (expression: string) => {
   for (let i = 0; i < 100; i++) {
@@ -26,14 +31,21 @@ const click = async (selector: string, root = page) => {
 }
 
 beforeAll(async () => {
-  view = new Bun.WebView({ width: 412, height: 915, backend: 'chrome' })
+  profile = await mkdtemp(join(tmpdir(), 'song-number-test-'))
+  view = new Bun.WebView({ width: 412, height: 915, backend: 'chrome', dataStore: { directory: profile } })
   await view.navigate(server.url.href)
   await view.evaluate(`localStorage.setItem('CapacitorStorage.song-number-settings-downloads', '"${server.url.origin}/downloads"')`)
   await view.navigate(`${server.url.href}books`)
 }, 60_000)
 afterAll(async () => {
   view?.close()
+  Bun.WebView.closeAll()
   await server.stop(true)
+  // Bun leaves the browser's profile behind, up to 100 MB a run, and the dying browser still writes into it
+  for (let i = 0; i < 20 && existsSync(profile); i++) {
+    await rm(profile, { recursive: true, force: true, maxRetries: 5 })
+    await Bun.sleep(100)
+  }
 })
 
 test('import a collection, pick a book, and find it again after a reload', async () => {
