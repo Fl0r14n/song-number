@@ -6,17 +6,20 @@ What is still open. How things work, and why, is in `AGENTS.md`.
 
 It works on the Sony TV, from a phone and from a browser. On the Chromecast, after restarting it so that it loads the new page:
 
-- [ ] connect, show a song, show another one, clear the TV, disconnect
-- [ ] the largest cover arrives: "Dosare Albastre" (Biserica 2 Timișoara)
-- [ ] the song stays while the phone is locked, and the app finds it again afterwards
+- [x] connect, show a song, show another one, clear the TV, disconnect
+- [x] the largest cover arrives: "Dosare Albastre" (Biserica 2 Timișoara)
+- [x] the song stays while the phone is locked, and the app finds it again afterwards
 - [x] the cover is square and readable from the back row. The 15" monitor gets 1280x720 @1.5
-- [ ] notes are readable from the back row now that they sit in a footer across the whole width
-- [ ] a phone that still has the old app can show a song too
+- [x] notes are readable from the back row now that they sit in a footer across the whole width
+- [x] a phone that still has the old app can show a song too
+
+- [ ] 6.0.1 with `public/sw.js`: on a Lenovo tablet the update to 6.0.0 kept showing the old interface until the app's cache was cleared.
+      The app before April 2026 had a service worker, which survives updates. Check that an update from such a version shows the new one
 
 On any TV:
 
-- [ ] with nobody connected the song stays for an hour, then the page closes
-- [ ] the Sony's screensaver stays off while a song is shown. The page asks for it and the TV agrees (`awake` in the debug message)
+- [x] with nobody connected the song stays for an hour, then the page closes
+- [x] the Sony's screensaver stays off while a song is shown. The page asks for it and the TV agrees (`awake` in the debug message)
 
 ## 2. A hint when no TV is found
 

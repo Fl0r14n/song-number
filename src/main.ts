@@ -61,6 +61,14 @@ const app = createApp(App)
   .use(router)
   .use(i18n)
 
+// the service worker of apps before 6.0.0 serves the old app from its cache, see public/sw.js
+const dropServiceWorker = async () => {
+  if (!('serviceWorker' in navigator)) return
+  for (const registration of await navigator.serviceWorker.getRegistrations()) await registration.unregister()
+  for (const key of await caches.keys()) await caches.delete(key)
+}
+void dropServiceWorker().catch(() => {})
+
 void router.isReady().then(async () => {
   await Promise.all([defineCustomElements(globalThis.window), usePhoneColors()])
   app.mount('#app')
