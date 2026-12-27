@@ -31,7 +31,8 @@
     "format": "bun fmt",
     "assets": "bunx @capacitor/assets generate",
     "android": "cap add android && bun scripts/android.ts",
-    "sync": "bun run bundle && cap sync && bun scripts/android.ts"
+    "ios": "cap add ios && bun scripts/ios.ts",
+    "sync": "bun run bundle && cap sync && bun scripts/android.ts && bun scripts/ios.ts"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
@@ -40,6 +41,7 @@
     "@capacitor/core": "^9.2.1",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
     "@capacitor/keyboard": "^9.0.0",
     "@capacitor/preferences": "^9.0.3",
     "@capacitor/splash-screen": "^9.0.3",

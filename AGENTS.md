@@ -1,7 +1,7 @@
 # AGENTS.md - SongNumber
 
 An Ionic Vue and Capacitor app that shows a song number on a Chromecast. For Android, and for Chrome and Edge on a computer. iOS is
-parked. `README.md` is for people who use or build the app, `plan.md` holds what is still open.
+in the works. `README.md` is for people who use or build the app, `plan.md` holds what is still open.
 
 ## Commands
 
@@ -136,9 +136,15 @@ Taken over from oidcraft:
 - Release builds are minified by R8: test casting in a release build after changing the plugin or upgrading Capacitor
 - Target SDK 37 blocks the local network on Android 17, and with it Chromecast discovery, until the user allows `ACCESS_LOCAL_NETWORK`. The plugin asks on the first tap on connect
 
+## iOS
+
+- `ios/` is gitignored and generated like `android/`: `bun run ios` adds it, `scripts/ios.ts` writes the version and the `Info.plist` keys on every sync. Without the Bonjour names there iOS finds no Chromecast and reports no error
+- `plugins/cast` gets the Cast SDK through its `Package.swift`. Google no longer publishes to CocoaPods
+- iOS asks for the local network when the first search starts, so that waits for the first tap on connect
+
 ## App
 
-- Chromecast integration via our own Capacitor plugin in `plugins/cast` (workspace package `cast-plugin`): Java on Android, Google's sender script on the web. No build step: the app bundles its TypeScript, `cap sync` picks up `plugins/cast/android`
+- Chromecast integration via our own Capacitor plugin in `plugins/cast` (workspace package `cast-plugin`): Java on Android, Swift on iOS, Google's sender script on the web. No build step: the app bundles its TypeScript, `cap sync` picks up `plugins/cast/android`
 - Chromecast app ID: `20CAA3A2`, namespace: `urn:x-cast:ro.biserica2.cast.songnumber`
 - The accent colour is the phone's own on Android 12 and later: `plugins/theme` (workspace package `theme-plugin`) reads the wallpaper palette, `src/phone-colors.ts` sets Ionic's primary from it before the app mounts. Everywhere else the amber in `theme.css` stays. Green (connected, show) and red (stop) are fixed, because they mean something
 - Books are compared by content with `isSameBook` (persisted/re-imported copies are different objects); reorderable lists use `objectKey()` for `v-for` keys since collection names may repeat
@@ -155,6 +161,7 @@ Taken over from oidcraft:
 - **Message size** — a Cast channel takes 64 KB per message. Above that a Sony TV closes the whole connection instead of refusing the message (measured: 64,511 bytes arrive, 67,583 don't). `fitCover` in `src/store/image.ts` shrinks the cover until the whole message is under 60 KB. In a browser Google's script stops at 32 KB, which `passScriptLimit` in `plugins/cast/src/web.ts` works around. A browser also gets no replies from the TV when it joins a session that another device started (Chromium 159 drops them, seen in its own log), so start the session from the browser when testing there
 - **Covers are slow** — from a browser one can take seconds to arrive, a song without it a fraction of a second. So `presentNumber` sends the song first and then again with its cover, and leaves out `book` when the TV already shows it: the receiver then keeps the title and cover it has. A new receiver page must keep doing that
 - **Rejoining on Android** — a locked phone switches its Wi-Fi off (a Xiaomi after 18 s), and the Cast SDK then ends the session instead of suspending it. After the app was killed, the SDK's own resume never found the TV, so it is off. `CastPlugin.java` does both: it remembers the route and waits for it, a minute after a drop and 20 s whenever the app is opened, with the state `suspended`. It selects the route only while the TV reports our receiver as running, which it recognises by `RECEIVER_NAME`, the name in the Cast console. The receiver page keeps the song for an hour without any phone (`CLOSE_AFTER`)
+- **No TV found** — `requestSession` resolves when the device picker closes, with `nothingFound` when it was open for 5 seconds and listed nothing. Then `PresentBar.vue` shows a hint that opens `NoTvModal.vue`. The web can't tell, so it never shows there
 - **Disconnecting** — several phones can be connected at once, so the app only leaves and never stops the receiver. It sends `LEAVE` first, and the receiver closes when the last connection goes within 10 s of that. It can't count phones: one Android phone has two connections. The disconnect reason can't be used for that: Google's script reports every cleanly closed connection as requested by the sender
 - **Receiver** — `receiver/index.html` is the standalone Cast receiver page. A push to `master` that changes it goes live at https://fl0r14n.github.io/song-number/ (`.github/workflows/receiver.yml`), the URL registered under the app ID. It switches on the same numeric `type` values, so changing the message protocol means editing `MessageType` in `song-number.store.ts` **and** the receiver together. It stays on the v2 SDK on purpose: v3 stops the page as soon as the last connection closes cleanly, with no way to turn that off, and it has nothing this page needs. Its status text must stay the app's name, which is how `CastPlugin.java` recognises it. While something is shown it asks the browser to stay awake, because nothing plays on it and a TV would start its screensaver. It answers `READ` with its size and whether that worked, which the app shows in debug mode
 - **Song book catalog** — `song-books.store.ts` fetches remote JSON from a user-configurable endpoint. It defaults to `PUBLIC_DOWNLOADS` in `.env`, which points at this repo's `downloads/` folder on GitHub raw. The layout is `languages.json` → `index/<lang>/collections.json` → the collection files listed in `paths`. `downloads/` is data served from `master`, not app code. The default cover comes from `public/json/cover.json`.

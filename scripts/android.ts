@@ -18,9 +18,11 @@ const change = (text: string, from: RegExp, to: string) => {
   return text.replace(from, to)
 }
 
-let gradle = await Bun.file(FILE).text()
-gradle = change(gradle, /versionCode \d+/, `versionCode ${parts.join('')}`)
-gradle = change(gradle, /versionName "[^"]*"/, `versionName "${version}"`)
-if (!gradle.includes('applicationIdSuffix')) gradle = change(gradle, /buildTypes \{\n/, `buildTypes {\n${DEBUG}`)
-await Bun.write(FILE, gradle)
-console.log(`${FILE}: version ${version} (${parts.join('')})`)
+if (await Bun.file(FILE).exists()) {
+  let gradle = await Bun.file(FILE).text()
+  gradle = change(gradle, /versionCode \d+/, `versionCode ${parts.join('')}`)
+  gradle = change(gradle, /versionName "[^"]*"/, `versionName "${version}"`)
+  if (!gradle.includes('applicationIdSuffix')) gradle = change(gradle, /buildTypes \{\n/, `buildTypes {\n${DEBUG}`)
+  await Bun.write(FILE, gradle)
+  console.log(`${FILE}: version ${version} (${parts.join('')})`)
+}

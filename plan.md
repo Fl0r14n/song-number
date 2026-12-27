@@ -21,19 +21,13 @@ On any TV:
 - [x] with nobody connected the song stays for an hour, then the page closes
 - [x] the Sony's screensaver stays off while a song is shown. The page asks for it and the TV agrees (`awake` in the debug message)
 
-## 2. A hint when no TV is found
+## 2. The hint when no TV is found
 
-Some phones don't find the Chromecast although it is there. The search runs in Google Play services and asks on the local network, so with
-several connections at once the question can leave on the wrong one, and the app can't choose. When nothing is found after a few seconds,
-say what to try:
+Built, but the plugin's Java was never compiled: that Mac had no Android SDK. In a release build on a phone:
 
-1. Turn off mobile data for a moment
-2. Turn off dual-band Wi-Fi, switching between networks, and network acceleration (seen on a Xiaomi, exact combination unknown.
-   Dual-band and switching alone do work at home)
-3. Be on the same Wi-Fi as the Chromecast, not on a guest network
-4. Allow access to the local network (Android 17)
-
-The device picker is Google's own dialog, so the hint has to appear next to it or after it was closed without a choice.
+- [ ] with no Chromecast around, close the picker after 5 seconds or more: the hint shows in the bar at the bottom, and _Try again_ opens
+      the picker
+- [ ] with one in the list, or closed right away: no hint
 
 ## 3. Later
 
@@ -41,9 +35,11 @@ The device picker is Google's own dialog, so the hint has to appear next to it o
 - [ ] Sharper covers, only if needed. They are about 600x600 and go out at that size, so there is nothing to gain today. If larger ones
       come, publish them as files in `downloads/` and send the URL: the page on the TV already accepts one.
 
-## 4. iPhone, parked
+## 4. iPhone
 
-The App Store needs an Apple Developer account for 99 USD a year.
+The Swift half of `plugins/cast` is written against the headers of the Cast SDK 4.8.6, and was never compiled.
 
-- The Swift half of `plugins/cast`, plus the local network usage texts in `Info.plist`
-- `cap add ios`, on a Mac with Xcode 27. Minimum iOS 16
+- [ ] install Xcode, then `bun run ios` and `bun run sync`, and build for the simulator (the SDK has a build for it)
+- [ ] connect from the simulator: find the TV, show a song, leave the app and come back, disconnect
+- [ ] on a real iPhone: the question about the local network, and a locked phone
+- [ ] The App Store needs an Apple Developer account for 99 USD a year
