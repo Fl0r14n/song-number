@@ -32,7 +32,8 @@ Casting works on `localhost`. To open the dev server from another device it need
 
 ## Android
 
-Needs Node 24 or newer and the Android SDK. The `android/` folder is generated and not in git.
+Needs JDK 21, the Android SDK, and Node 24 or newer. The `android/` folder is generated and not in git. Without Node, write
+`bun run --bun` instead of `bun run` for `android`, `assets` and `sync`.
 
 ```bash
 bun run build      # cap needs the built app to start from
@@ -43,11 +44,12 @@ bunx cap open android
 ```
 
 `cap open` starts Android Studio. For IntelliJ, put its path in front:
-`CAPACITOR_ANDROID_STUDIO_PATH=/usr/bin/intellij-idea-ultimate-edition`
+`CAPACITOR_ANDROID_STUDIO_PATH=/usr/bin/intellij-idea-ultimate-edition`, or open the `android/` folder in it.
 
 The version comes from `package.json`: 6.0.0 becomes version code 600. A debug build installs next to the one from the Play Store.
 
-To release, set the version, run `bun run sync`, and choose _Build → Generate Signed App Bundle_ in the IDE.
+To release, set the version, run `bun run sync`, and choose _Build → Generate Signed App Bundle_ in the IDE. Release builds are
+minified, so try casting with one from Play's internal testing before it goes to production.
 
 ## Desktop
 
@@ -62,7 +64,8 @@ One executable for this machine, with the app inside. It opens in the default br
 Not in the App Store yet. It works in the simulator, on a Mac with Xcode:
 
 ```bash
-bun run ios           # once, creates ios/
+bun run build         # cap needs the built app to start from
+bun run ios           # once: create the ios folder, icon and splash screen included
 bun run sync          # after every change
 bunx cap open ios
 ```

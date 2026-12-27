@@ -1,7 +1,7 @@
 # AGENTS.md - SongNumber
 
-An Ionic Vue and Capacitor app that shows a song number on a Chromecast. For Android, and for Chrome and Edge on a computer. iOS is
-in the works. `README.md` is for people who use or build the app, `plan.md` holds what is still open.
+An Ionic Vue and Capacitor app that shows a song number on a Chromecast. For Android, and for Chrome and Edge on a computer. The
+iPhone app works in the simulator and isn't released. `README.md` is for people who use or build the app, `plan.md` holds what is still open.
 
 ## Commands
 
@@ -126,11 +126,12 @@ Taken over from oidcraft:
 - `bun run test` builds the app, then runs `test/`: the logic with fake plugins (`test/fakes.ts`), the TV page's script with a clock of its own, and one smoke test in Chrome. `BUN_CHROME_PATH` points to a Chrome that Bun doesn't find
 - `bun run desktop` serves the app on 127.0.0.1:32142 and opens the browser. The port is part of the origin that saved books belong to, so don't change it
 - Casting needs a secure page: `localhost` counts as one, another device needs HTTPS with a certificate in `.cert/`
-- There is no service worker: the PWA setup went with Vite
+- There is no service worker: the PWA setup went with Vite. `public/sw.js` only removes the one that apps before 6.0.0 installed, which survives updates and keeps serving the old app. Don't delete it
 
 ## Android
 
-- `android/` is gitignored and generated, so anything native that must last belongs in `plugins/cast`: code, permissions, dependencies. It is on the Capacitor 9 template (min SDK 26, compile and target SDK 37, AGP 9.4, Gradle 9.8; the CLI needs Node 24+)
+- `android/` is gitignored and generated, so anything native that must last belongs in `plugins/cast`: code, permissions, dependencies. It is on the Capacitor 9 template (min SDK 26, compile and target SDK 37, AGP 9.4, Gradle 9.8; the CLI needs Node 24+, or `bun run --bun`)
+- The build needs a JDK 21 with `jlink`, which the Java inside IntelliJ lacks
 - Native builds: `bun run sync`, then `bunx cap open android`. The Android version comes from `package.json` (6.0.0 is 600), `scripts/android.ts` writes it on every sync; regenerate icons/splash with `bun run assets`
 - The plugin is Java, not Kotlin: the Cast SDK is compiled with a newer Kotlin than the one inside AGP can read
 - Release builds are minified by R8: test casting in a release build after changing the plugin or upgrading Capacitor
@@ -165,6 +166,7 @@ Taken over from oidcraft:
 - **Rejoining on Android** — a locked phone switches its Wi-Fi off (a Xiaomi after 18 s), and the Cast SDK then ends the session instead of suspending it. After the app was killed, the SDK's own resume never found the TV, so it is off. `CastPlugin.java` does both: it remembers the route and waits for it, a minute after a drop and 20 s whenever the app is opened, with the state `suspended`. It selects the route only while the TV reports our receiver as running, which it recognises by `RECEIVER_NAME`, the name in the Cast console. The receiver page keeps the song for an hour without any phone (`CLOSE_AFTER`)
 - **No TV found** — `requestSession` resolves when the device picker closes, with `nothingFound` when it was open for 5 seconds and listed nothing. Then `PresentBar.vue` shows a hint that opens `NoTvModal.vue`. The web can't tell, so it never shows there
 - **Disconnecting** — several phones can be connected at once, so the app only leaves and never stops the receiver. It sends `LEAVE` first, and the receiver closes when the last connection goes within 10 s of that. It can't count phones: one Android phone has two connections. The disconnect reason can't be used for that: Google's script reports every cleanly closed connection as requested by the sender
+- **Notes on the TV** — they run across the whole width below the cover and the number. Beside the cover a sentence was unreadable on a 15" monitor, and the page can't tell that from a large TV: both are 1280x720
 - **Receiver** — `receiver/index.html` is the standalone Cast receiver page. A push to `master` that changes it goes live at https://fl0r14n.github.io/song-number/ (`.github/workflows/receiver.yml`), the URL registered under the app ID. It switches on the same numeric `type` values, so changing the message protocol means editing `MessageType` in `song-number.store.ts` **and** the receiver together. It stays on the v2 SDK on purpose: v3 stops the page as soon as the last connection closes cleanly, with no way to turn that off, and it has nothing this page needs. Its status text must stay the app's name, which is how `CastPlugin.java` recognises it. While something is shown it asks the browser to stay awake, because nothing plays on it and a TV would start its screensaver. It answers `READ` with its size and whether that worked, which the app shows in debug mode
 - **Song book catalog** — `song-books.store.ts` fetches remote JSON from a user-configurable endpoint. It defaults to `PUBLIC_DOWNLOADS` in `.env`, which points at this repo's `downloads/` folder on GitHub raw. The layout is `languages.json` → `index/<lang>/collections.json` → the collection files listed in `paths`. `downloads/` is data served from `master`, not app code. The default cover comes from `public/json/cover.json`.
 - **Forms** — `src/store/form.ts` provides `useForm` plus validation rules (`requiredRule`, `minLengthRule`), which toggle Ionic's `ion-valid`, `ion-invalid` and `ion-touched` classes.
