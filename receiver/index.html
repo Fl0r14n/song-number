@@ -17,15 +17,23 @@
       width: 100vw;
       height: 100vh;
       display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .main {
+      flex: 1;
+      min-height: 0;
+      display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
     }
 
     /* people know a book by its cover, also from the back row on a small monitor: a square one is as high as a 16:9 screen */
     .cover {
       flex: none;
       width: 56vw;
+      max-width: 56vw;
       height: 100vh;
       object-fit: contain;
     }
@@ -34,7 +42,7 @@
     .text {
       flex: 1;
       min-width: 0;
-      max-height: 90vh;
+      max-height: 90%;
       padding: 0 3vw;
       overflow-wrap: break-word;
       line-height: 1.15;
@@ -52,8 +60,14 @@
       color: #bbb;
     }
 
+    /* beside the cover a sentence of notes squeezes everything into a narrow column, so they get the whole width below */
     .notes {
-      margin-top: 4vh;
+      flex: none;
+      max-height: 26vh;
+      overflow: hidden;
+      padding: 1vh 5vw 5vh;
+      line-height: 1.15;
+      overflow-wrap: break-word;
       color: #7fe3ff;
     }
 
@@ -62,12 +76,15 @@
     }
 
     @media (max-aspect-ratio: 1/1) {
-      .content {
+      .main {
         flex-direction: column;
       }
 
       .cover {
+        flex: 0 1 auto;
+        min-height: 0;
         width: 100vw;
+        max-width: 100vw;
         height: 56vh;
       }
 
@@ -80,6 +97,7 @@
     }
 
     .text > :empty,
+    .notes:empty,
     .cover:not([src]) {
       display: none;
     }
@@ -87,14 +105,16 @@
 </head>
 <body>
 <div class="content">
-  <img class="cover" alt="">
-  <div class="text">
-    <div class="info"></div>
-    <div class="number"></div>
-    <div class="title"></div>
-    <div class="subtitle"></div>
-    <div class="notes"></div>
+  <div class="main">
+    <img class="cover" alt="">
+    <div class="text">
+      <div class="info"></div>
+      <div class="number"></div>
+      <div class="title"></div>
+      <div class="subtitle"></div>
+    </div>
   </div>
+  <div class="notes"></div>
 </div>
 <script src="//www.gstatic.com/cast/sdk/libs/receiver/2.0.0/cast_receiver.js"></script>
 <script>
@@ -124,8 +144,19 @@
   }
 
   // the largest text that fits: each one shrinks from its largest size to its smallest, in vh
-  const SIZES = { info: [20, 5], number: [58, 12], title: [8, 4], notes: [9, 5] }
+  const SIZES = { info: [20, 5], number: [58, 12], title: [8, 4] }
+  const NOTES = [9, 8, 7, 6, 5, 4]
   const fit = () => {
+    const notes = element('notes')
+    for (const size of NOTES) {
+      notes.style.fontSize = `${size}vh`
+      if (notes.scrollHeight <= notes.clientHeight) break
+    }
+    // above the notes a square cover is only as wide as the space left is high
+    const cover = element('cover')
+    const side = notes.textContent && window.innerWidth > window.innerHeight ? `${element('main').clientHeight}px` : ''
+    cover.style.width = side
+    cover.style.height = side
     const text = element('text')
     const number = element('number')
     number.style.fontSize = `${SIZES.number[0]}vh`

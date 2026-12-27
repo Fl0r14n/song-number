@@ -9,8 +9,8 @@ It works on the Sony TV, from a phone and from a browser. On the Chromecast, aft
 - [ ] connect, show a song, show another one, clear the TV, disconnect
 - [ ] the largest cover arrives: "Dosare Albastre" (Biserica 2 Timișoara)
 - [ ] the song stays while the phone is locked, and the app finds it again afterwards
-- [ ] the cover is square and readable from the back row. The monitor is 4:3, and with _Debug_ on the app says which size the page got.
-      If that is 1280x720 and the picture is squeezed, the page needs a "this TV is 4:3" setting
+- [x] the cover is square and readable from the back row. The 15" monitor gets 1280x720 @1.5
+- [ ] notes are readable from the back row now that they sit in a footer across the whole width
 - [ ] a phone that still has the old app can show a song too
 
 On any TV:
