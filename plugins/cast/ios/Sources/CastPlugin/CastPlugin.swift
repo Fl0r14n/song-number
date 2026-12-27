@@ -51,7 +51,7 @@ public class CastPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func requestSession(_ call: CAPPluginCall) {
-        DispatchQueue.main.async {
+        DispatchQueue.main.async { [self] in
             guard GCKCastContext.isSharedInstanceInitialized() else {
                 call.reject("Casting is not available")
                 return
@@ -61,7 +61,7 @@ public class CastPlugin: CAPPlugin, CAPBridgedPlugin {
             let startedAt = Date()
             self.stopObservingPicker()
             self.pickerObserver = NotificationCenter.default.addObserver(
-                forName: Notification.Name(kGCKUICastDialogDidHideNotification), object: nil, queue: .main
+                forName: .gckuiCastDialogDidHide, object: nil, queue: .main
             ) { [weak self] _ in
                 self?.stopObservingPicker()
                 let hadTime = Date().timeIntervalSince(startedAt) >= Self.fairSearch

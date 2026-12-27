@@ -29,9 +29,9 @@
     "lint": "bun lint --no-script",
     "test": "bun run bundle && bun test",
     "format": "bun fmt",
-    "assets": "bunx @capacitor/assets generate",
+    "assets": "bunx @capacitor/assets generate && bun scripts/ios.ts",
     "android": "cap add android && bun scripts/android.ts",
-    "ios": "cap add ios && bun scripts/ios.ts",
+    "ios": "cap add ios && bunx @capacitor/assets generate --ios && bun scripts/ios.ts",
     "sync": "bun run bundle && cap sync && bun scripts/android.ts && bun scripts/ios.ts"
   },
   "dependencies": {

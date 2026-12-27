@@ -138,8 +138,10 @@ Taken over from oidcraft:
 
 ## iOS
 
-- `ios/` is gitignored and generated like `android/`: `bun run ios` adds it, `scripts/ios.ts` writes the version and the `Info.plist` keys on every sync. Without the Bonjour names there iOS finds no Chromecast and reports no error
-- `plugins/cast` gets the Cast SDK through its `Package.swift`. Google no longer publishes to CocoaPods
+- `ios/` is gitignored and generated like `android/`: `bun run ios` adds it, `scripts/ios.ts` writes the version and the `Info.plist` keys on every sync, and shrinks the splash images. Without the Bonjour names there iOS finds no Chromecast and reports no error
+- `plugins/cast` gets the Cast SDK through its `Package.swift`. Google no longer publishes to CocoaPods. `cap sync` rewrites its path to Capacitor, always to the same one, so keep it that way
+- Without Node, `bun run --bun ios` and `bun run --bun sync` do
+- The Cast SDK suspends and resumes the session by itself, also after the app was killed (3 s in the simulator), so there is no code for rejoining as on Android
 - iOS asks for the local network when the first search starts, so that waits for the first tap on connect
 
 ## App
