@@ -21,13 +21,11 @@ On any TV:
 - [x] with nobody connected the song stays for an hour, then the page closes
 - [x] the Sony's screensaver stays off while a song is shown. The page asks for it and the TV agrees (`awake` in the debug message)
 
-## 2. The hint when no TV is found
+## 2. Release 6.0.1
 
-Built, but the plugin's Java was never compiled: that Mac had no Android SDK. In a release build on a phone:
+A debug build works on a Xiaomi with Android 17 and the Sony TV, the hint when no TV is found included.
 
-- [ ] with no Chromecast around, close the picker after 5 seconds or more: the hint shows in the bar at the bottom, and _Try again_ opens
-      the picker
-- [ ] with one in the list, or closed right away: no hint
+- [ ] in the signed build from Play's internal testing: connect, show a song, lock the phone and come back, disconnect
 
 ## 3. Later
 

@@ -266,6 +266,12 @@ public class CastPlugin extends Plugin {
             found = true;
         }
 
+        // a TV can be added before it is known to run our receiver, and is then listed only after this change
+        @Override
+        public void onRouteChanged(MediaRouter router, MediaRouter.RouteInfo route) {
+            found = true;
+        }
+
         /** whether nothing turned up although there was time for it */
         boolean stop() {
             router.removeCallback(this);
