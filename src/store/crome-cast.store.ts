@@ -15,6 +15,7 @@ export const useChromeCastStore = defineStore('ChromeCastStore', () => {
   const { t } = i18n.global
   const state = ref<CastState>('disabled')
   const event = ref<string>()
+  const noTvFound = ref(false)
   const message = computed(() => (event.value && JSON.parse(event.value)) || undefined)
 
   const logError = (err: any) => log.error(`${t('providers.chromecast.error')}${err.message}`)
@@ -29,6 +30,7 @@ export const useChromeCastStore = defineStore('ChromeCastStore', () => {
         log.debug(`${t('providers.chromecast.session')}${e.state}`)
         // what the TV showed before says nothing about now: it is asked again after connecting
         if (e.state !== 'connected') event.value = undefined
+        if (e.state !== 'available') noTvFound.value = false
         state.value = e.state
       })
       await Cast.initialize({ appId: APPLICATION_ID, namespace: NAMESPACE, receiverName: RECEIVER_NAME })
@@ -50,8 +52,9 @@ export const useChromeCastStore = defineStore('ChromeCastStore', () => {
   }
 
   const open = async () => {
+    noTvFound.value = false
     try {
-      await Cast.requestSession()
+      noTvFound.value = (await Cast.requestSession()).nothingFound
     } catch (err: any) {
       if (err.code === PERMISSION_DENIED) await askForPermission()
       else log.debug(`${t('providers.chromecast.error')}${err.message}`)
@@ -68,6 +71,7 @@ export const useChromeCastStore = defineStore('ChromeCastStore', () => {
     open,
     close,
     message,
+    noTvFound,
     state,
     send
   }

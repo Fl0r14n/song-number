@@ -17,6 +17,15 @@ export const ro = {
       onTv: 'Pe TV: {value}',
       empty: 'Nimic pe TV'
     },
+    noTv: {
+      hint: 'Niciun TV găsit. Ce poți încerca',
+      title: 'Niciun TV găsit',
+      wifi: 'Conectează-te la același Wi-Fi ca Chromecastul, nu la o rețea pentru oaspeți.',
+      mobileData: 'Oprește datele mobile pentru câteva momente.',
+      dualBand: 'În setările Wi-Fi, oprește Wi-Fi-ul dual-band, comutarea între rețele și accelerarea rețelei, dacă telefonul le are.',
+      localNetwork: 'În setările aplicației, permite accesul la rețeaua locală.',
+      retry: 'Încearcă din nou'
+    },
     main: {
       book: 'Carte',
       notes: 'Notițe',

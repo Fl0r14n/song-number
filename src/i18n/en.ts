@@ -17,6 +17,16 @@ export const en = {
       onTv: 'On TV: {value}',
       empty: 'Nothing on the TV'
     },
+    noTv: {
+      hint: 'No TV found. What to try',
+      title: 'No TV found',
+      wifi: 'Connect to the same Wi-Fi as the Chromecast, not to a guest network.',
+      mobileData: 'Turn off mobile data for a moment.',
+      dualBand:
+        'In the Wi-Fi settings, turn off dual-band Wi-Fi, switching between networks and network acceleration, if your phone has them.',
+      localNetwork: 'In the settings of the app, allow access to the local network.',
+      retry: 'Try again'
+    },
     main: {
       book: 'Book',
       notes: 'Notes',

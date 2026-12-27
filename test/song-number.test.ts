@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { createPinia, setActivePinia } from 'pinia'
-import { listeners, preferences, sent, settle } from './fakes'
+import { listeners, picker, preferences, sent, settle } from './fakes'
 
-const { useSongNumberStore } = await import('@/store')
+const { useChromeCastStore, useSongNumberStore } = await import('@/store')
 
 const fromTv = (data: any) => listeners.message({ message: JSON.stringify(data) })
 const book = { title: 'Glorie', description: 'Mielului', thumb: 'data:image/webp;base64,AAAA' }
@@ -86,4 +86,21 @@ test('says that it leaves before it disconnects', async () => {
   const store = await connect()
   await store.cast()
   expect(sent.slice(1)).toEqual([{ type: 4 }, 'ended'])
+})
+
+test('says that no TV was found, until the next search or a connection', async () => {
+  const { cast } = await connect()
+  const store = useChromeCastStore()
+  listeners.state({ state: 'available' })
+  picker.nothingFound = true
+  await cast()
+  expect(store.noTvFound).toBe(true)
+  picker.nothingFound = false
+  await cast()
+  expect(store.noTvFound).toBe(false)
+  picker.nothingFound = true
+  await cast()
+  listeners.state({ state: 'suspended' })
+  expect(store.noTvFound).toBe(false)
+  picker.nothingFound = false
 })

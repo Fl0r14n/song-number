@@ -13,8 +13,11 @@ export const PERMISSION_DENIED = 'PERMISSION_DENIED'
 export interface CastPlugin {
   /** add the listeners first: a session that is still running is picked up right away */
   initialize(options: { appId: string; namespace: string; receiverName: string }): Promise<void>
-  /** shows the device picker. The outcome arrives as a state */
-  requestSession(): Promise<void>
+  /**
+   * shows the device picker and resolves when it closes. A connection arrives as a state.
+   * nothingFound: the picker was open long enough to find a device, and none turned up. Always false on the web, which can't tell
+   */
+  requestSession(): Promise<{ nothingFound: boolean }>
   /** disconnects. The receiver stays for the others that are connected, and has to close itself after the last one */
   endSession(): Promise<void>
   /** a JSON string. Rejects when it was not delivered */

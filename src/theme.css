@@ -65,6 +65,11 @@ ion-content.with-fab {
   }
 }
 
+/* a sheet as high as what is in it */
+ion-modal.fit-content {
+  --height: auto;
+}
+
 ion-header ion-fab-button {
   margin-right: 8px;
   padding: 2px;

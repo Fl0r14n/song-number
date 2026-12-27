@@ -5,6 +5,7 @@ export const preferences = new Map<string, string>()
 export const files = new Map<string, string>()
 export const sent: any[] = []
 export const listeners: Record<string, (event: any) => void> = {}
+export const picker = { nothingFound: false }
 export const failing = { writes: false }
 
 await mock.module('@capacitor/preferences', () => ({
@@ -38,6 +39,7 @@ await mock.module('cast-plugin', () => ({
   Cast: {
     addListener: async (name: string, listener: any) => (listeners[name] = listener),
     initialize: async () => {},
+    requestSession: async () => ({ nothingFound: picker.nothingFound }),
     send: async ({ message }: any) => void sent.push(JSON.parse(message)),
     endSession: async () => void sent.push('ended')
   }

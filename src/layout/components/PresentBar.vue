@@ -1,18 +1,19 @@
 <template>
   <ion-footer>
     <div class="bar">
-      <button
-        type="button"
-        class="tv"
-        aria-live="polite"
-        :disabled="connecting || castButton.disabled"
-        @click="connected ? readPresented() : cast()">
-        <ion-icon :icon="tvOutline" aria-hidden="true" />
-        <span class="text">
-          <span>{{ tvText }}</span>
-          <small v-if="tvNotes">{{ tvNotes }}</small>
-        </span>
-      </button>
+      <div class="status" aria-live="polite">
+        <button v-if="noTvFound" type="button" class="hint" @click="openNoTvModal()">
+          <ion-icon :icon="helpCircleOutline" aria-hidden="true" />
+          <span>{{ t('pages.noTv.hint') }}</span>
+        </button>
+        <button type="button" class="tv" :disabled="connecting || castButton.disabled" @click="connected ? readPresented() : cast()">
+          <ion-icon :icon="tvOutline" aria-hidden="true" />
+          <span class="text">
+            <span>{{ tvText }}</span>
+            <small v-if="tvNotes">{{ tvNotes }}</small>
+          </span>
+        </button>
+      </div>
       <ion-button v-if="presenting" class="clear" fill="clear" color="medium" :aria-label="t('pages.cast.clear')" @click="clear()">
         <ion-icon slot="icon-only" :icon="close" />
       </ion-button>
@@ -32,12 +33,13 @@
   </ion-footer>
 </template>
 <script setup lang="ts">
-  import { IonButton, IonFabButton, IonFooter, IonIcon } from '@ionic/vue'
-  import { close, play, square, tvOutline } from 'ionicons/icons'
+  import { IonButton, IonFabButton, IonFooter, IonIcon, modalController } from '@ionic/vue'
+  import { close, helpCircleOutline, play, square, tvOutline } from 'ionicons/icons'
   import { storeToRefs } from 'pinia'
   import { computed } from 'vue'
   import { useI18n } from 'vue-i18n'
-  import { type OnTv, useSongNumberStore } from '@/store'
+  import NoTvModal from '@/layout/components/NoTvModal.vue'
+  import { type OnTv, useChromeCastStore, useSongNumberStore } from '@/store'
 
   // shown: the TV already displays exactly what this page would send
   defineProps<{ shown: boolean; disabled?: boolean }>()
@@ -46,6 +48,19 @@
   const songNumberStore = useSongNumberStore()
   const { cast, clear, readPresented } = songNumberStore
   const { castButton, connected, connecting, onTv, presenting } = storeToRefs(songNumberStore)
+  const { noTvFound } = storeToRefs(useChromeCastStore())
+
+  const openNoTvModal = async () => {
+    const modal = await modalController.create({
+      component: NoTvModal,
+      cssClass: 'fit-content',
+      breakpoints: [0, 1],
+      initialBreakpoint: 1
+    })
+    await modal.present()
+    const { role } = await modal.onDidDismiss()
+    if (role === 'retry') await cast()
+  }
 
   const song = (tv: OnTv) => [tv.number, tv.title].filter(Boolean).join(' · ')
   const tvText = computed(() => {
@@ -70,6 +85,12 @@
     max-width: 720px;
     margin: 0 auto;
     padding: 8px 16px;
+  }
+
+  .status {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
   }
 
   .tv {
@@ -100,6 +121,27 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ion-color-primary);
+    font: inherit;
+    text-align: start;
+  }
+
+  .hint ion-icon {
+    flex: none;
+  }
+
+  .hint span {
+    text-decoration: underline;
   }
 
   .clear {

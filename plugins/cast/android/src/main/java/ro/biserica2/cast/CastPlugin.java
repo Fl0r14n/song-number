@@ -7,6 +7,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import androidx.mediarouter.app.MediaRouteChooserDialog;
 import androidx.mediarouter.media.MediaRouteSelector;
@@ -41,6 +42,8 @@ public class CastPlugin extends Plugin {
     private static final long REJOIN_MILLIS = 60_000;
     // the Wi-Fi of a phone that was locked needs about 10 s
     private static final long REJOIN_ON_OPEN_MILLIS = 20_000;
+    // a TV that is there needs a few seconds to show up
+    private static final long FAIR_SEARCH_MILLIS = 5_000;
     private static final String ROUTE_ID = "routeId";
 
     private CastContext castContext;
@@ -187,8 +190,9 @@ public class CastPlugin extends Plugin {
             );
             picker.setRouteSelector(selector());
             picker.setCanceledOnTouchOutside(true);
+            DeviceSearch search = new DeviceSearch();
+            picker.setOnDismissListener(dialog -> call.resolve(new JSObject().put("nothingFound", search.stop())));
             picker.show();
-            call.resolve();
         });
     }
 
@@ -243,6 +247,30 @@ public class CastPlugin extends Plugin {
     protected void handleOnDestroy() {
         stopWaiting();
         if (castContext != null) castContext.getSessionManager().removeSessionManagerListener(listener, CastSession.class);
+    }
+
+    /** Watches along with the picker, which doesn't tell what it listed */
+    private class DeviceSearch extends MediaRouter.Callback {
+
+        private final long startedAt = SystemClock.elapsedRealtime();
+        private boolean found;
+
+        DeviceSearch() {
+            MediaRouteSelector selector = selector();
+            found = router.getRoutes().stream().anyMatch(route -> route.matchesSelector(selector));
+            router.addCallback(selector, this);
+        }
+
+        @Override
+        public void onRouteAdded(MediaRouter router, MediaRouter.RouteInfo route) {
+            found = true;
+        }
+
+        /** whether nothing turned up although there was time for it */
+        boolean stop() {
+            router.removeCallback(this);
+            return !found && SystemClock.elapsedRealtime() - startedAt >= FAIR_SEARCH_MILLIS;
+        }
     }
 
     private MediaRouteSelector selector() {

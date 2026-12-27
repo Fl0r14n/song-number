@@ -60,6 +60,7 @@ export class CastWeb extends WebPlugin implements CastPlugin {
         (err: any) => reject(toError(err))
       )
     )
+    return { nothingFound: false }
   }
 
   async endSession() {
