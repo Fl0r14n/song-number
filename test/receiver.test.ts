@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 const html = await Bun.file('receiver/index.html').text()
-const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] || ''
+const script = html.split('<script>')[1].split('</script>')[0]
 
 /** Runs the page's own script against a fake TV with a clock of its own */
 const open = (wakeLock?: { request: (type: string) => Promise<unknown> }) => {
