@@ -41,6 +41,5 @@ It works in the simulator with the Sony TV: connect, a song with its cover, 20 s
 when no TV is found.
 
 - [ ] on a real iPhone: the question about the local network, and a phone that stays locked for minutes
-- [ ] once, the page on the TV stayed after the simulator disconnected. Five tries from a clean TV closed it, so another device may have been
-      connected. Watch for it
-- [ ] The App Store needs an Apple Developer account for 99 USD a year
+- [ ] The App Store needs an Apple Developer account for 99 USD a year. Apple can waive that for a recognised non-profit with free apps:
+      ask whether the church qualifies

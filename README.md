@@ -59,7 +59,13 @@ One executable for this machine, with the app inside. It opens in the default br
 
 ## iPhone
 
-Not supported yet: `plugins/cast` has no iOS half.
+Not in the App Store yet. It works in the simulator, on a Mac with Xcode:
+
+```bash
+bun run ios           # once, creates ios/
+bun run sync          # after every change
+bunx cap open ios
+```
 
 ## The page on the TV
 
